@@ -531,8 +531,10 @@ async function download(id, field, btn){
 }
 function fmtDate(v){ const t = String(v || "").split("-"); return t.length === 3 ? t[2] + "-" + t[1] + "-" + t[0] : (v || ""); }
 function fmtCopy(d){
-  return ["Nama : " + (d.nama || ""), "Nik : " + (d.ktp || ""), "Email : " + (d.email || ""), "Ni. SIM : " + (d.no_sim || ""),
-    "Tanggal kadaluarsa : " + fmtDate(d.masa_sim), "Posisi yg dilamar : " + (d.posisi || ""), "Hub yg dilamar : " + (d.hub || ""), "Alamat : " + (d.alamat || "")].join("\n");
+  const v = x => String(x == null ? "" : x).trim();
+  return ["Nama: " + v(d.nama), "NIK: " + v(d.ktp), "Email: " + v(d.email), "No. SIM: " + v(d.no_sim), "Jenis SIM: " + v(d.type_sim),
+    "Tanggal kadaluarsa SIM: " + fmtDate(v(d.masa_sim)), "No WA aktif: " + v(d.wa), "Posisi yang dilamar: " + v(d.posisi),
+    "Hub yang dilamar: " + v(d.hub), "Alamat lengkap: " + v(d.alamat)].join("\n");
 }
 async function copyData(id, btn){
   const old = btn.textContent; btn.disabled = true; btn.textContent = "Menyalin…";
