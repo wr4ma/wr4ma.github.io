@@ -70,6 +70,16 @@ button:disabled{opacity:.5}
 .sw input:checked{background:var(--green)}.sw input:checked::after{left:22px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:11px 18px;border-radius:999px;background:rgba(40,44,56,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);font-size:14px;z-index:20;max-width:90%}
+#fullbox{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+#fullbox .card{width:100%;max-width:520px;margin:0;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:24px 24px 0 0;background:rgba(30,34,46,.97);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+#fullbox .fh{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-18px;margin:-18px -18px 6px;padding:16px 18px 10px;background:rgba(30,34,46,.97);z-index:1}
+#fullbox .fh h3{margin:0;font-size:17px}
+#fullbox .fx{padding:6px 12px;font-size:13px}
+.fsec{margin-top:14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.fr{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.fr span:first-child{color:var(--mut);flex:none;max-width:42%}
+.fr span:last-child{text-align:right;word-break:break-word;font-weight:600}
+.fhint{font-size:12px;color:var(--mut);margin-top:10px}
 #copybox{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 #copybox .card{width:100%;max-width:420px;margin:0;background:rgba(30,34,46,.95)}
 .tabs{display:flex;padding:3px;margin-top:10px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
@@ -212,6 +222,7 @@ main{overflow-x:clip}
 </section>
 </main>
 <div id="toast" hidden></div>
+<div id="fullbox" hidden><div class="card"><div class="fh"><h3 id="fulltitle"></h3><button class="fx" id="fullx">Tutup</button></div><div id="fullbody"></div><div class="fhint">Ketuk satu baris untuk menyalin nilainya.</div><div class="grid2"><button class="btn" id="fullcopy">Salin semua</button><button class="btn pri" id="fullclose">Tutup</button></div></div></div>
 <div id="copybox" hidden><div class="card"><p class="lead" style="margin-bottom:8px">Salin teks di bawah ini secara manual</p><textarea id="copytxt" readonly rows="9"></textarea><button class="main" id="copyclose">Tutup</button></div></div>
 
 <script>
@@ -417,6 +428,7 @@ function row(r){
     '<div class="meta">'+esc(r.kota)+' · SIM '+esc(r.type_sim)+' · '+(r.kendaraan?esc(r.kendaraan)+' ':'')+esc(r.plat)+'</div>'+hubHtml(r)+dupHtml(r)+
     '<button class="btn pri block" data-form="'+id+'">Buka Form SPX</button>'+
     '<div class="grid2"><button class="btn wa" data-wa="'+id+'">'+WAI+'WhatsApp</button><button class="btn" data-copy="'+id+'">Salin Data</button></div>'+
+    '<button class="btn block" style="margin-top:8px" data-full="'+id+'">Data Lengkap</button>'+
     dls(r)+
     '<div class="mk"><span>Status Form SPX</span><div class="seg"><button data-id="'+id+'" data-s="belum" class="'+(dn?'':'on')+'">Tidak done</button><button data-id="'+id+'" data-s="done" class="'+(dn?'on':'')+'">Done</button></div></div>'+noteHtml(r)+'</div>';
 }
@@ -547,6 +559,46 @@ async function setCfg(patch){
   catch(e){ $("#cfgmsg").textContent = e.message || "Gagal menyimpan"; }
   drawCfg();
 }
+/* ===== DATA LENGKAP PENDAFTAR ===== */
+const FULL_SEC = [
+  ["Pendaftaran", [["category","Kategori"],["posisi","Posisi"],["region","Region"],["hub","Hub"],["sumber_lowongan","Sumber info lowongan"],["kode_referal","Kode referal"]]],
+  ["Data diri", [["nama","Nama"],["ktp","NIK"],["tgl_lahir","Tanggal lahir","d"],["jenis_kelamin","Jenis kelamin"],["agama","Agama"],["wa","No. WhatsApp"],["email","Email"]]],
+  ["Alamat", [["alamat","Alamat"],["kecamatan","Kecamatan"],["kota","Kota/Kabupaten"]]],
+  ["Kontak darurat", [["nama_darurat","Nama"],["hubungan_darurat","Hubungan"],["telp_darurat","No. telepon"]]],
+  ["SIM dan kendaraan", [["no_sim","No. SIM"],["type_sim","Tipe SIM"],["masa_sim","Masa berlaku SIM","d"],["plat","Plat nomor"],["no_stnk","No. STNK"],["tgl_stnk","Tanggal STNK","d"]]],
+  ["Rekening", [["bank","Bank"],["nama_rek","Nama rekening"],["no_rek","No. rekening"]]],
+  ["Persetujuan", [["deklarasi","Deklarasi"],["persetujuan","Persetujuan"]]]
+];
+let FULL_TXT = "";
+function fullBuild(r, d){
+  let h = "", t = [];
+  FULL_SEC.forEach(sec => {
+    h += '<div class="fsec">' + sec[0] + '</div>'; t.push("", sec[0].toUpperCase());
+    sec[1].forEach(f => {
+      let v = String(d[f[0]] == null ? "" : d[f[0]]).trim(); if (v && f[2] === "d") v = fmtDate(v);
+      h += '<div class="fr" data-v="' + esc(v) + '"><span>' + f[1] + '</span><span>' + (v ? esc(v) : "-") + '</span></div>';
+      t.push(f[1] + " : " + (v || "-"));
+    });
+  });
+  if (r && r.timestamp){ h += '<div class="fsec">Lainnya</div><div class="fr" data-v="' + esc(String(r.timestamp)) + '"><span>Waktu daftar</span><span>' + esc(String(r.timestamp)) + '</span></div>'; t.push("", "Waktu daftar : " + r.timestamp); }
+  FULL_TXT = t.join("\n").replace(/^\n/, "");
+  return h;
+}
+async function showFull(id, btn){
+  const r = DATA.find(x => String(x.id) === String(id)); if (!r) return;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "Memuat…";
+  try{
+    const j = await call({action:"detail", key:KEY, id}); DET[id] = j.data || {};
+    $("#fulltitle").textContent = r.nama || "Data pendaftar";
+    $("#fullbody").innerHTML = fullBuild(r, DET[id]);
+    $("#fullbox").hidden = false; $("#fullbox .card").scrollTop = 0;
+  }catch(e){ toast(e.message || "Gagal memuat data lengkap"); }
+  btn.disabled = false; btn.textContent = old;
+}
+async function copyTxt(txt, ok){
+  try{ await navigator.clipboard.writeText(txt); toast(ok); }
+  catch(e){ $("#copytxt").value = txt; $("#copybox").hidden = false; $("#copytxt").select(); }
+}
 /* ===== PESAN WHATSAPP KE PENDAFTAR ===== */
 const tc = s => String(s || "").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 const DET = {};
@@ -608,6 +660,7 @@ $("#list").addEventListener("click", e => {
   else if (t.dataset.dl) download(t.dataset.id, t.dataset.dl, t);
   else if (t.dataset.form) openForm(t.dataset.form, t);
   else if (t.dataset.copy) copyData(t.dataset.copy, t);
+  else if (t.dataset.full) showFull(t.dataset.full, t);
   else if (t.dataset.wa) openWA(t.dataset.wa, t);
   else if (t.dataset.note) startNote(t.dataset.note);
   else if (t.dataset.ncancel) cancelNote(t.dataset.ncancel);
@@ -615,6 +668,11 @@ $("#list").addEventListener("click", e => {
   else if (t.dataset.pg){ page += +t.dataset.pg; render(); $("#tab-list").scrollIntoView({behavior:"smooth"}); }
 });
 $("#copyclose").onclick = () => { $("#copybox").hidden = true; };
+const fullClose = () => { $("#fullbox").hidden = true; $("#fullbody").innerHTML = ""; FULL_TXT = ""; };
+$("#fullclose").onclick = fullClose; $("#fullx").onclick = fullClose;
+$("#fullbox").addEventListener("click", e => { if (e.target.id === "fullbox") fullClose(); });
+$("#fullcopy").onclick = () => copyTxt(FULL_TXT, "Semua data disalin");
+$("#fullbody").addEventListener("click", e => { const r = e.target.closest(".fr"); if (r && r.dataset.v) copyTxt(r.dataset.v, "Disalin"); });
 $("#swOpen").onchange = e => setCfg({enabled:e.target.checked});
 $("#swTest").onchange = e => setCfg({mode:e.target.checked ? "test" : "live"});
 $("#swMitra").onchange = e => setCfg({mitraOnly:e.target.checked});
