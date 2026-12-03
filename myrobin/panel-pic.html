@@ -117,6 +117,26 @@ button.ib svg{width:20px;height:20px;display:block}
 .tl{animation:tabl .42s cubic-bezier(.2,.8,.2,1) backwards}.tr{animation:tabr .42s cubic-bezier(.2,.8,.2,1) backwards}}
 main{overflow-x:clip}
 @supports not (overflow:clip){.tl,.tr{animation:none!important}.lens i.pop{animation:none!important}}
+.chips .dup{background:rgba(255,159,10,.25);border-color:rgba(255,159,10,.6);color:#ffd9a0}
+.dupn{margin:0 0 12px;padding:9px 12px;border-radius:14px;background:rgba(255,159,10,.12);border:1px solid rgba(255,159,10,.35);font-size:13px;color:#ffd9a0;line-height:1.45;word-break:break-word}
+.nt{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.nt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.nt-h .btn{padding:7px 14px;font-size:13px}
+.nt-t{margin:8px 0 0;font-size:14px;white-space:pre-wrap;word-break:break-word;color:var(--tx)}
+.nt small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
+.nt textarea{margin-top:10px;min-height:88px;resize:vertical}
+.hb{margin:0 0 12px;display:grid;gap:6px}
+.hb label{font-size:12px;color:var(--mut)}
+.hb select{height:44px;font-size:14px}
+.tabs.t4 button{font-size:13px;padding:9px 2px}
+.pf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.pf small{display:block;color:var(--mut);font-size:12px}
+.pf b{display:block;font-size:16px;word-break:break-all;margin-top:2px}
+.pfb{display:flex;gap:6px;flex:none}
+.pf .btn,.pfb .btn{padding:8px 14px;font-size:13px}
+#pfForm{display:grid;gap:8px;margin-top:10px}
+#pfForm input{height:46px}
+.lnk{display:grid;gap:8px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -125,7 +145,7 @@ main{overflow-x:clip}
 <header class="top"><div><b>Panel Responses</b><small>MyRobin × SPX Express</small></div><button id="out" class="ib" type="button" aria-label="Keluar" title="Keluar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></header>
 <div id="stickPanel" hidden>
  <div class="who glass"><div><b id="whoName"></b><small id="whoSub"></small><small id="lastLoad"></small></div><button id="refresh" class="ib" type="button" aria-label="Muat ulang" title="Muat ulang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></div>
- <div class="tabs" id="tabs"><i class="lens" id="tlens"><i></i></i><button data-tab="list" class="on">Pendaftar</button><button data-tab="sum">Ringkasan</button><button data-tab="cfg" id="tabCfgBtn" hidden>Pengaturan</button></div>
+ <div class="tabs" id="tabs"><i class="lens" id="tlens"><i></i></i><button data-tab="list" class="on">Pendaftar</button><button data-tab="sum">Ringkasan</button><button data-tab="abs">Absensi</button><button data-tab="cfg" id="tabCfgBtn" hidden>Pengaturan</button></div>
 </div>
 </div>
 
@@ -149,12 +169,35 @@ main{overflow-x:clip}
    <input id="q" type="search" placeholder="Cari nama, nomor WhatsApp, atau hub">
    <select id="fHub"><option value="">Semua hub</option></select>
    <select id="fCat"><option value="">Semua category</option></select>
-   <select id="fStat" style="grid-column:1/-1"><option value="">Semua status</option><option value="done">Done</option><option value="belum">Tidak done</option></select>
+   <select id="fStat" style="grid-column:1/-1"><option value="">Semua status</option><option value="done">Done</option><option value="belum">Tidak done</option><option value="dup">Data ganda</option></select>
   </div>
   <div id="list"></div>
  </div>
  <div id="tab-sum" hidden>
   <div class="card"><h2 style="font-size:17px">Done 6 hari terakhir</h2><p class="lead" id="sumsub" style="font-size:13px"></p><div id="chart"></div><div id="sumlist" style="margin-top:6px"></div></div>
+ </div>
+ <div id="tab-abs" hidden>
+  <div class="card"><h2 style="font-size:17px;margin:0 0 4px">Data PIC</h2><p class="lead" id="pfSrc" style="font-size:13px"></p>
+   <div class="pf"><div><small>Nama Lengkap</small><b id="pfNama">-</b></div><button class="btn" data-cp="nama">Salin</button></div>
+   <div class="pf"><div><small>ID Mitra</small><b id="pfId">-</b></div><button class="btn" data-cp="id_mitra">Salin</button></div>
+   <div class="pf"><div><small>NIK</small><b id="pfNik">-</b></div><div class="pfb"><button class="btn" id="pfEye" data-eye="1">Lihat</button><button class="btn" data-cp="nik">Salin</button></div></div>
+   <div id="pfForm" hidden>
+    <input id="pfiNama" placeholder="Nama lengkap" autocomplete="off">
+    <input id="pfiId" placeholder="ID Mitra" autocomplete="off">
+    <input id="pfiNik" placeholder="NIK (16 digit)" inputmode="numeric" maxlength="16" autocomplete="off">
+    <div class="grid2"><button class="btn" data-pf="cancel">Batal</button><button class="btn pri" data-pf="save">Simpan</button></div>
+    <button class="btn block" data-pf="clear">Hapus data dari perangkat ini</button>
+   </div>
+   <button class="btn block" id="pfEdit" data-pf="edit" style="margin-top:8px">Ubah data</button>
+  </div>
+  <div class="card"><h2 style="font-size:17px;margin:0">Absensi &amp; Laporan</h2>
+   <div class="lnk">
+    <a class="btn pri block" href="https://script.google.com/macros/s/AKfycbzlBbOplElx4FrqJJXQwKJBmvMhZpYCssoZuNFwkpvDUhjvZTHyRzFrXbiyVLMG2J8G/exec" target="_blank" rel="noopener">Absen BPOID</a>
+    <a class="btn pri block" href="https://mitra.myrobin.id/" target="_blank" rel="noopener">Absen PWA MyRobin</a>
+    <a class="btn block" href="https://script.google.com/a/macros/myrobin.id/s/AKfycbxse4Sc9gY-7AHbQQBjj821bJMoPInAj_Sq435u5cTmRIB-_IGXZM7C4UhFo38MjVPY/exec" target="_blank" rel="noopener">Report Harian</a>
+    <a class="btn block" href="https://docs.google.com/forms/d/e/1FAIpQLSeisr_B4kPMYIE7jRmcBO0IatHqaD8NI5enB7oBlB3AWRWWxg/viewform" target="_blank" rel="noopener">Report Onboarding</a>
+   </div>
+  </div>
  </div>
  <div id="tab-cfg" hidden>
   <div id="cfg" class="card">
@@ -172,7 +215,7 @@ main{overflow-x:clip}
 <div id="copybox" hidden><div class="card"><p class="lead" style="margin-bottom:8px">Salin teks di bawah ini secara manual</p><textarea id="copytxt" readonly rows="9"></textarea><button class="main" id="copyclose">Tutup</button></div></div>
 
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCDks2Xg0G7r6Narsc_QfyfPtDha2uPiJUGwcwi7sFr2y4o_h4dYAdHb7JuCEqp9wv/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyz6ChrpjM8lKslbCi2muwxLPVQ7IlIxSH1LN6GJN_SN_sx65q-fqms9ZScfkTsAcEG/exec";
 
 const PHOTO_LABEL = {foto_selfie:"Selfie", foto_ktp:"KTP", foto_sim:"SIM", foto_stnk1:"STNK 1", foto_stnk2:"STNK 2", foto_ijazah:"Ijazah"};
 const AREAS = {wildhan:["Wildhan","Admin · Semua area"], aqsal:["Aqsal","Cimahi Kota"], andhika:["Andhika","Cianjur & Sukabumi"]};
@@ -212,21 +255,176 @@ function dls(r){
   if (!r.fotos) return "";
   return '<div class="dls"><span>Unduh foto</span><div class="dg">' + r.fotos.split(",").map(f => '<button data-dl="'+f+'" data-id="'+esc(r.id)+'">'+(PHOTO_LABEL[f]||f)+'</button>').join("") + '</div></div>';
 }
+/* ===== DATA GANDA ===== */
+let DUPI = new Map();
+const nWa = r => { const w = String(r.wa || "").replace(/\D/g,"").replace(/^0/,"62").replace(/^8/,"628"); return w.length >= 9 ? w : ""; };
+const nName = r => { const n = String(r.nama || "").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim(); return n.split(" ").length >= 2 ? n : ""; };
+function buildDup(){
+  DUPI = new Map(); const wa = {}, nm = {};
+  DATA.forEach(r => { const w = nWa(r), n = nName(r); if (w) (wa[w] = wa[w] || []).push(r); if (n) (nm[n] = nm[n] || []).push(r); });
+  DATA.forEach(r => {
+    const out = [], seen = new Set([String(r.id)]);
+    (wa[nWa(r)] || []).forEach(o => { if (!seen.has(String(o.id))){ seen.add(String(o.id)); out.push({r:o, why:"nomor WhatsApp"}); } });
+    (nm[nName(r)] || []).forEach(o => { if (!seen.has(String(o.id))){ seen.add(String(o.id)); out.push({r:o, why:"nama"}); } });
+    if (out.length) DUPI.set(String(r.id), out);
+  });
+}
+const dupOf = r => DUPI.get(String(r.id)) || [];
+const dupKey = r => dupOf(r).some(x => x.why === "nomor WhatsApp") ? nWa(r) : nName(r);
+function dupHtml(r){
+  const d = dupOf(r); if (!d.length) return "";
+  const by = {}; d.forEach(x => (by[x.why] = by[x.why] || []).push(x.r));
+  return '<div class="dupn">' + Object.keys(by).map(w => 'Data ganda (' + w + ' sama): ' + by[w].slice(0,3).map(o => esc(o.nama) + ' – ' + esc(o.hub) + (o.timestamp ? ', ' + esc(String(o.timestamp).slice(0,10)) : "")).join("; ") + (by[w].length > 3 ? " +" + (by[w].length - 3) + " lainnya" : "")).join("<br>") + '</div>';
+}
+/* ===== CATATAN PER PENDAFTAR ===== */
+let EDITING = null, DRAFT = {}, MEWHO = "", NOTE_SRV = null;
+const lsNotes = () => { try{ return JSON.parse(localStorage.getItem("pp-notes") || "{}"); }catch(e){ return {}; } };
+const lsSave = o => { try{ localStorage.setItem("pp-notes", JSON.stringify(o)); }catch(e){} };
+function applyNotes(){
+  const s = lsNotes(), ids = Object.keys(s), srv = DATA.some(r => "note" in r);
+  DATA.forEach(r => { const l = s[r.id]; if (l){ r.note = l.n; r.note_by = l.by; r.note_at = l.at; } });
+  if (ids.length && srv) pushNotes(s);
+}
+let pushing = false;
+async function pushNotes(s){
+  if (pushing || NOTE_SRV === false) return; pushing = true;
+  for (const id of Object.keys(s)){
+    try{ await call({action:"note", key:KEY, id, note:s[id].n}); NOTE_SRV = true; const cur = lsNotes(); delete cur[id]; lsSave(cur); }
+    catch(e){ if (!(e instanceof TypeError)) NOTE_SRV = false; break; }
+  }
+  pushing = false;
+}
+function noteHtml(r){
+  const id = esc(r.id), n = r.note || "";
+  if (EDITING === String(r.id))
+    return '<div class="nt"><div class="nt-h"><span>Catatan</span></div><textarea data-ntxt="'+id+'" maxlength="500" placeholder="Tulis catatan follow-up…">'+esc(DRAFT[r.id] != null ? DRAFT[r.id] : n)+'</textarea><div class="grid2"><button class="btn" data-ncancel="'+id+'">Batal</button><button class="btn pri" data-nsave="'+id+'">Simpan</button></div></div>';
+  return '<div class="nt"><div class="nt-h"><span>Catatan</span><button class="btn" data-note="'+id+'">'+(n ? "Ubah" : "Tambah")+'</button></div>' + (n ? '<p class="nt-t">'+esc(n)+'</p>' + (r.note_at ? '<small>'+esc((r.note_by ? r.note_by + " · " : "") + r.note_at)+'</small>' : "") : "") + '</div>';
+}
+function startNote(id){
+  EDITING = String(id); delete DRAFT[id]; render();
+  const ta = document.querySelector('[data-ntxt="'+id+'"]'); if (ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+function cancelNote(id){ EDITING = null; delete DRAFT[id]; render(); }
+async function saveNote(id){
+  const r = DATA.find(x => String(x.id) === String(id)); if (!r) return;
+  const ta = document.querySelector('[data-ntxt="'+id+'"]'), text = (ta ? ta.value : (DRAFT[id] || "")).trim().slice(0, 500);
+  r.note = text; r.note_by = MEWHO; r.note_at = nowStr(); EDITING = null; delete DRAFT[id]; render();
+  const s = lsNotes(); s[r.id] = {n:text, by:MEWHO, at:r.note_at}; lsSave(s);
+  if (NOTE_SRV !== false){
+    try{ await call({action:"note", key:KEY, id:r.id, note:text}); NOTE_SRV = true; const c = lsNotes(); delete c[r.id]; lsSave(c); toast("Catatan tersimpan"); return; }
+    catch(e){ if (e instanceof TypeError){ toast("Tidak ada koneksi. Catatan tersimpan di perangkat ini dan dikirim saat tersambung."); return; } NOTE_SRV = false; }
+  }
+  toast("Catatan tersimpan di perangkat ini (server belum mendukung catatan).");
+}
+$("#list").addEventListener("input", e => { const t = e.target; if (t.dataset && t.dataset.ntxt) DRAFT[t.dataset.ntxt] = t.value; });
+/* ===== GANTI HUB (urut dari hub terdekat) ===== */
+const HUB_ALL = "Baleendah Hub|Cicalengka Hub|Pacet Bandung Hub|Rancaekek Hub|Solokan Jeruk Hub|Bojongsoang Hub|Majalaya Hub|Cileunyi Hub|Balonggede Hub|Bandung Timur Hub|Bojongloa Kidul Hub|Banjaran Hub|Ciwidey Hub|Pangalengan Hub|Soreang Hub|Arjasari Hub|Dayeuhkolot 2 Hub|Katapang Hub|Dayeuhkolot Hub|Margaasih Hub|Bandung Kulon Hub|Bandung Utara Hub|Cibabat Hub|Ngamprah Hub|Bandung Barat Hub|Sindangkerta Hub|Batujajar Hub|Gununghalu Hub|Cipatat Hub|Cimahi Hub|Cimahi Tengah Hub|Cimahi Utara Hub|Cipeundeuy Kab. Bandung Barat Hub|Antapani Hub|Lembang Hub|Astana Anyar Hub|Bojongloa Kaler Hub|Bandung Hub|Kiaracondong Hub|Coblong Hub|Cibeunying Kidul Hub|Sukajadi Hub|Panyileukan Hub|Cipadung Kulon Hub|Cidadap Hub|Regol 2 Hub|Babakan Ciparay 3 Hub|Cikancung Hub|Pasirjambu 2 Hub|Andir Hub|Cihampelas Hub|Arcamanik Hub|Cipongkor Hub|Ciparay Hub|Rancasari Hub|Cimahi Tengah 2 Hub|Ciparay 2 Hub|Cimahi Selatan Hub|Lengkong Kota Bandung Hub|Rancabali Hub|Cisarua Kab. Bandung Barat Hub|Bojongsoang 2 Hub|Cimahi Utara 2 Hub|Ibun Hub|Kutawaringin 2 Hub|Arjasari 2 Hub|Paseh 3 Hub|Banjaran 3 Hub|Cicalengka 2 Hub|Cibeunying Kidul 2 Hub|Pangalengan 2 Hub|Regol 4 Hub|Baleendah 4 Hub|Baleendah 5 Hub|Margaasih 4 Hub|Cimahi Tengah 3 Hub|Kutawaringin Hub|Agrabinta Hub|Bantargadung Hub|Campaka Hub|Cianjur Hub|Cibadak Hub|Cibinong Cianjur 2 Hub|Cibinong Cianjur Hub|Cicantayan Hub|Cicurug 2 Hub|Cicurug Hub|Cidadap Sukabumi Hub|Cidahu Kab. Sukabumi Hub|Cidaun 2 Hub|Cidaun Hub|Ciemas 3 Hub|Ciemas Hub|Cijati Hub|Cikadu Hub|Cikakak Hub|Cikalongkulon Hub|Cikembar Hub|Cikidang Hub|Cilaku Hub|Cimanggu 3 Hub|Ciracap Hub|Cireunghas Hub|Cisolok Hub|Cugenang Hub|Curugkembar Hub|Geger Bitung Hub|Gunung Guruh Hub|Gunungpuyuh Hub|Haurwangi Hub|Jampang Kulon Hub|Jampang Tengah Hub|Kab. Sukabumi Hub|Kabandungan Hub|Kadupandak Hub|Kalapa Nunggal Hub|Kalibunder Hub|Leles 2 Hub|Lengkong Hub|MH Cibinong Cianjur Hub|Mande Hub|Nagrak Sukabumi Hub|Nyalindung Hub|Pabuaran Kab. Sukabumi Hub|Pacet Hub|Pacet Kab. Cianjur 2 Hub|Pagelaran Kab. Cianjur Hub|Parakan Salak Hub|Parung Kuda Hub|Pasirkuda Hub|Pelabuhan Ratu Hub|Purabaya Hub|Sagaranten Hub|Sawah Gede Hub|Selabintana Sukabumi Hub|Simpenan Hub|Sindangbarang Hub|Sukabumi Hub|Sukalarang Hub|Sukaluyu Hub|Sukanagara Hub|Sukaraja Sukabumi Hub|Sukaresmi Kab. Cianjur Hub|Surade Hub|Takokak Hub|Tegal Buleud Hub|Warungkiara Hub|Warungkondang Hub".split("|");
+const HUB_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEMq93U2bfRms7gsiMdir7M_7W99f9vodrt1ssAv-iLAO4taenIGGTEzMo4Y3geldce1CiDXK92_AA/pub?single=true&output=csv&gid=0";
+let HG = {}, HGSTATE = 0, GEOC = {};
+try{ GEOC = JSON.parse(localStorage.getItem("hm-geo") || "{}"); }catch(e){}
+function csvParse(t){
+  const R = []; let r = [], f = "", q = false; t = String(t || "").replace(/^\uFEFF/, "");
+  for (let i = 0; i < t.length; i++){ const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ","){ r.push(f); f = ""; }
+    else if (c === "\n" || c === "\r"){ if (c === "\r" && t[i+1] === "\n") i++; r.push(f); R.push(r); r = []; f = ""; }
+    else f += c; }
+  if (f !== "" || r.length){ r.push(f); R.push(r); } return R;
+}
+const dnum = x => { const v = parseFloat(String(x == null ? "" : x).replace(",", ".").replace(/[^\d.\-]/g, "")); return isNaN(v) ? NaN : v; };
+function coordUrl(u){ u = String(u || ""); const m = u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/i) || u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/); return m ? {lat:+m[1], lng:+m[2], ap:0} : null; }
+const hbase = n => n.replace(/\s+Hub$/i, "").replace(/\s+\d+$/, "").replace(/\bKab\.\s*/gi, "Kabupaten ").replace(/\s+/g, " ").trim();
+function hubXY(n){ const c = HG[n]; if (c) return c; const g = GEOC[hbase(n)]; return g && g.length ? {lat:g[0], lng:g[1], ap:1} : null; }
+function hav(a, b, c, d){ const p = Math.PI/180, x = Math.sin((c-a)*p/2), y = Math.sin((d-b)*p/2), h = x*x + Math.cos(a*p)*Math.cos(c*p)*y*y; return 12742*Math.asin(Math.sqrt(h)); }
+const fk = d => d < 1 ? Math.round(d*1000) + " m" : d.toFixed(1).replace(".", ",") + " km";
+function hubDist(a, b){ const p = hubXY(a), q = hubXY(b); return p && q ? {d:hav(p.lat, p.lng, q.lat, q.lng), ap:p.ap || q.ap} : null; }
+async function loadHubGeo(){
+  if (HGSTATE) return; HGSTATE = 1;
+  try{
+    const t = await (await fetch(HUB_CSV + "&_=" + Date.now(), {cache:"no-store"})).text(); let il = -1, ig = -1;
+    csvParse(t).forEach(c => {
+      if ((c[0] || "").trim() === "Courier PIC"){ c.forEach((x, i) => { x = String(x).trim(); if (/^lat/i.test(x)) il = i; else if (/^(lng|lon)/i.test(x)) ig = i; }); return; }
+      const h = String(c[1] || "").replace(/\s+/g, " ").trim(); if (!h) return;
+      const la = il >= 0 ? dnum(c[il]) : NaN, lo = ig >= 0 ? dnum(c[ig]) : NaN;
+      HG[h] = (!isNaN(la) && !isNaN(lo)) ? {lat:la, lng:lo, ap:0} : coordUrl(c[4]) || undefined; if (!HG[h]) delete HG[h];
+    });
+  }catch(e){}
+  render();
+  const todo = [], seen = {};
+  HUB_ALL.forEach(h => { const b = hbase(h); if (!HG[h] && GEOC[b] === undefined && !seen[b]){ seen[b] = 1; todo.push(b); } });
+  for (let i = 0; i < todo.length; i++){
+    if (!KEY) break;
+    try{ const j = await (await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=id&accept-language=id&viewbox=106.3,-5.9,108.9,-8.0&bounded=1&q=" + encodeURIComponent(todo[i] + ", Jawa Barat"))).json(); GEOC[todo[i]] = j && j[0] ? [+j[0].lat, +j[0].lon] : []; }catch(e){}
+    if (i % 8 === 7 || i === todo.length - 1){ try{ localStorage.setItem("hm-geo", JSON.stringify(GEOC)); }catch(e){} if (!document.activeElement || !document.activeElement.dataset || !document.activeElement.dataset.hubsel) render(); }
+    await new Promise(r => setTimeout(r, 1100));
+  }
+  HGSTATE = KEY ? 2 : 0;
+}
+function hubHtml(r){
+  const cur = r.hub, names = HUB_ALL.includes(cur) ? HUB_ALL : HUB_ALL.concat(cur ? [cur] : []);
+  const list = names.filter(h => h !== cur).map(h => ({h, x:hubDist(cur, h)}));
+  list.sort((a, b) => (a.x ? a.x.d : 1e9) - (b.x ? b.x.d : 1e9) || a.h.localeCompare(b.h));
+  return '<div class="hb"><label>Ganti hub (terdekat dari ' + esc(cur) + ' lebih dulu)</label><select data-hubsel="' + esc(r.id) + '"><option value="">Pilih hub pengganti…</option>' +
+    list.map(o => '<option value="' + esc(o.h) + '">' + esc(o.h) + (o.x ? ' · ' + (o.x.ap ? '≈ ' : '') + fk(o.x.d) : '') + '</option>').join("") + '</select></div>';
+}
+async function changeHub(id, to, sel){
+  const r = DATA.find(x => String(x.id) === String(id)); if (!r || !to || to === r.hub){ return; }
+  const from = r.hub, x = hubDist(from, to);
+  if (!confirm("Ganti hub " + r.nama + "\n" + from + " → " + to + (x ? " (" + (x.ap ? "≈ " : "") + fk(x.d) + ")" : "") + "\n\nPerubahan berlaku ke Google Sheet dan Form SPX.")){ sel.value = ""; return; }
+  sel.disabled = true;
+  try{
+    const j = await call({action:"sethub", key:KEY, id:r.id, hub:to});
+    r.hub = to; if (j.pic) r.pic = j.pic; delete DET[r.id]; toast("Hub diganti ke " + to); view(); refresh();
+  }catch(e){ sel.disabled = false; sel.value = ""; toast((e.message || "Gagal mengganti hub") + " · pastikan Apps Script sudah mendukung ganti hub"); }
+}
+$("#list").addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.hubsel) changeHub(t.dataset.hubsel, t.value, t); });
+/* ===== ABSENSI: DATA PIC ===== */
+let PROFILE = null, MEKEY = "", NIKSHOW = false;
+const profKey = () => "pp-prof-" + MEKEY;
+function profLocal(){ try{ return JSON.parse(localStorage.getItem(profKey()) || "null"); }catch(e){ return null; } }
+const profNow = () => PROFILE || profLocal() || {};
+const maskNik = n => { n = String(n || ""); return n.length > 8 ? n.slice(0,4) + "•".repeat(n.length - 8) + n.slice(-4) : n; };
+function drawProf(){
+  const p = profNow(), loc = !PROFILE && profLocal();
+  $("#pfNama").textContent = p.nama || "-"; $("#pfId").textContent = p.id_mitra || "-";
+  $("#pfNik").textContent = p.nik ? (NIKSHOW ? p.nik : maskNik(p.nik)) : "-"; $("#pfEye").textContent = NIKSHOW ? "Sembunyikan" : "Lihat";
+  $("#pfSrc").textContent = PROFILE ? "Data dari server." : loc ? "Data tersimpan di perangkat ini." : "Data belum tersedia dari server. Isi lewat tombol Ubah data (hanya disimpan di perangkat ini).";
+  $("#pfEdit").hidden = !!PROFILE || !$("#pfForm").hidden;
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); }catch(_){} a.remove(); }
+}
+$("#tab-abs").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.cp){ const v = profNow()[t.dataset.cp]; if (!v){ toast("Data belum diisi"); return; } await copyText(v); toast("Disalin"); }
+  else if (t.dataset.eye){ NIKSHOW = !NIKSHOW; drawProf(); }
+  else if (t.dataset.pf === "edit"){ const p = profNow(); $("#pfiNama").value = p.nama || ""; $("#pfiId").value = p.id_mitra || ""; $("#pfiNik").value = p.nik || ""; $("#pfForm").hidden = false; drawProf(); }
+  else if (t.dataset.pf === "cancel"){ $("#pfForm").hidden = true; drawProf(); }
+  else if (t.dataset.pf === "clear"){ try{ localStorage.removeItem(profKey()); }catch(_){} $("#pfForm").hidden = true; NIKSHOW = false; drawProf(); toast("Data dihapus dari perangkat ini"); }
+  else if (t.dataset.pf === "save"){
+    const nik = $("#pfiNik").value.replace(/\D/g, ""); if (nik && nik.length !== 16){ toast("NIK harus 16 digit"); return; }
+    try{ localStorage.setItem(profKey(), JSON.stringify({nama:$("#pfiNama").value.trim(), id_mitra:$("#pfiId").value.trim(), nik})); }catch(_){ toast("Gagal menyimpan di perangkat ini"); return; }
+    $("#pfForm").hidden = true; drawProf(); toast("Tersimpan di perangkat ini");
+  }
+});
 function row(r){
   const id = esc(r.id), dn = isDone(r);
   return '<div class="card row'+(dn?' done':'')+'">'+
     '<div class="rh"><div class="who2"><div class="av'+((r.id in THUMBS) || !hasSelfie(r) ? '' : ' ld')+'" data-av="'+id+'">'+(THUMBS[r.id] ? '<img alt="Selfie" src="'+THUMBS[r.id]+'">' : (hasSelfie(r) && !(r.id in THUMBS) ? '' : PERSON))+'</div><div><h3>'+esc(r.nama)+'</h3><div class="t">'+esc(r.timestamp)+'</div></div></div>'+(ADMIN?'<span class="area">'+esc((AREAS[r.pic]||[r.pic])[0])+'</span>':'')+'</div>'+
-    '<div class="chips"><span class="h">'+esc(r.hub)+'</span><span>'+esc(r.category)+'</span><span>'+esc(r.posisi)+'</span></div>'+
-    '<div class="meta">'+esc(r.kota)+' · SIM '+esc(r.type_sim)+' · '+esc(r.kendaraan)+' '+esc(r.plat)+'</div>'+
+    '<div class="chips"><span class="h">'+esc(r.hub)+'</span><span>'+esc(r.category)+'</span><span>'+esc(r.posisi)+'</span>'+(dupOf(r).length?'<span class="dup">Ganda</span>':'')+'</div>'+
+    '<div class="meta">'+esc(r.kota)+' · SIM '+esc(r.type_sim)+' · '+(r.kendaraan?esc(r.kendaraan)+' ':'')+esc(r.plat)+'</div>'+hubHtml(r)+dupHtml(r)+
     '<button class="btn pri block" data-form="'+id+'">Buka Form SPX</button>'+
     '<div class="grid2"><button class="btn wa" data-wa="'+id+'">'+WAI+'WhatsApp</button><button class="btn" data-copy="'+id+'">Salin Data</button></div>'+
     dls(r)+
-    '<div class="mk"><span>Status Form SPX</span><div class="seg"><button data-id="'+id+'" data-s="belum" class="'+(dn?'':'on')+'">Tidak done</button><button data-id="'+id+'" data-s="done" class="'+(dn?'on':'')+'">Done</button></div></div></div>';
+    '<div class="mk"><span>Status Form SPX</span><div class="seg"><button data-id="'+id+'" data-s="belum" class="'+(dn?'':'on')+'">Tidak done</button><button data-id="'+id+'" data-s="done" class="'+(dn?'on':'')+'">Done</button></div></div>'+noteHtml(r)+'</div>';
 }
 function render(){
   const q = $("#q").value.trim().toLowerCase(), h = $("#fHub").value, c = $("#fCat").value, a = $("#fArea").value, st = $("#fStat").value;
-  const rows = DATA.filter(r => (!a || r.pic === a) && (!st || (st === "done") === isDone(r)) && (!h || r.hub === h) && (!c || r.category === c) &&
-    (!q || (r.nama+" "+r.wa+" "+r.hub).toLowerCase().includes(q)));
+  const rows = DATA.filter(r => (!a || r.pic === a) && (!st || (st === "dup" ? dupOf(r).length > 0 : (st === "done") === isDone(r))) && (!h || r.hub === h) && (!c || r.category === c) &&
+    (!q || (r.nama+" "+r.wa+" "+r.hub+" "+(r.note||"")).toLowerCase().includes(q)));
+  if (st === "dup") rows.sort((x, y) => dupKey(x).localeCompare(dupKey(y)));
   const pages = Math.max(1, Math.ceil(rows.length / PAGE)); if (page >= pages) page = pages - 1; if (page < 0) page = 0;
   const vis = rows.slice(page*PAGE, page*PAGE+PAGE);
   $("#list").innerHTML = rows.length
@@ -240,24 +438,26 @@ function view(){
   $("#sTotal").textContent = sc.length; $("#sDone").textContent = d; $("#sBelum").textContent = sc.length - d;
   fill($("#fHub"), sc.map(r => r.hub), "Semua hub");
   fill($("#fCat"), sc.map(r => r.category), "Semua category");
+  { const o = document.querySelector("#fStat option[value=dup]"); if (o) o.textContent = "Data ganda (" + sc.filter(r => dupOf(r).length).length + ")"; }
   render(); drawSum();
 }
 function show(j){
-  DATA = j.rows || [];
+  DATA = j.rows || []; MEWHO = (AREAS[j.pic] || [j.pic || ""])[0]; buildDup(); applyNotes();
   LAST = new Date().toLocaleString("id-ID", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", second:"2-digit"}).replace(/\./g, ":").replace(",", ""); drawLast();
-  ADMIN = !!j.admin; $("#tabCfgBtn").hidden = !ADMIN; $("#fArea").hidden = !ADMIN;
+  ADMIN = !!j.admin; $("#tabCfgBtn").hidden = !ADMIN; $("#tabs").classList.toggle("t4", ADMIN);
+  PROFILE = j.profile || null; MEKEY = j.pic || ""; drawProf(); $("#fArea").hidden = !ADMIN;
   if (ADMIN && j.config) { CFG = j.config; drawCfg(); }
   const a = AREAS[j.pic] || [j.pic, ""];
   $("#whoName").textContent = a[0]; $("#whoSub").textContent = a[1];
   if (ADMIN && !areaInit) { $("#fArea").value = AREAS[j.pic] ? j.pic : ""; areaInit = true; }
-  view();
+  view(); loadHubGeo();
   requestAnimationFrame(() => tabLens(0));
 }
 const DN = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"], DL = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"], MN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const p2 = x => String(x).padStart(2,"0"), dkey = d => d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const doneDay = r => String(r.done_at || r.timestamp || "").slice(0,10);
 const nowStr = () => { const d = new Date(); return dkey(d)+" "+p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds()); };
-let TAB = "list"; const TORD = ["list","sum","cfg"];
+let TAB = "list"; const TORD = ["list","sum","abs","cfg"];
 function tabLens(anim){
   const l = $("#tlens"), a = document.querySelector("#tabs button.on"); if (!l || !a || !a.offsetWidth) return;
   const nt = !anim || !l._p; if (nt) l.classList.add("nt");
@@ -376,13 +576,14 @@ async function enter(key, silent){
     const j = await call({action:"list", key}); KEY = key; show(j); setTab("list");
     $("#login").hidden = true; $("#panel").hidden = false; $("#stickPanel").hidden = false; $("#out").hidden = false; tabLens(0);
     try{ sessionStorage.setItem("pk", key); }catch(e){}
-    clearInterval(timer); timer = setInterval(refresh, 60000);
+    clearInterval(timer); timer = setInterval(() => { const ae = document.activeElement; if (!EDITING && !(ae && ae.dataset && ae.dataset.hubsel)) refresh(); }, 60000);
   }catch(e){ if (!silent) $("#err").textContent = e.message || "Gagal terhubung"; try{ sessionStorage.removeItem("pk"); }catch(_){} }
   $("#go").disabled = false; $("#go").classList.remove("busy"); $("#login").classList.remove("busy"); $("#go .lbl").textContent = "Masuk";
 }
 async function refresh(){ if (!KEY || document.hidden) return; try{ show(await call({action:"list", key:KEY})); }catch(e){} }
 function logout(){
   LAST = ""; drawLast();
+  EDITING = null; DRAFT = {}; DUPI = new Map(); PROFILE = null; MEKEY = ""; NIKSHOW = false; drawProf();
   KEY = ""; DATA = []; Object.keys(DET).forEach(k => delete DET[k]); areaInit = false; Object.keys(THUMBS).forEach(k => delete THUMBS[k]); clearInterval(timer); try{ sessionStorage.removeItem("pk"); }catch(e){}
   $("#panel").hidden = true; $("#stickPanel").hidden = true; $("#out").hidden = true; $("#login").hidden = false; $("#key").value = "";
 }
@@ -408,6 +609,9 @@ $("#list").addEventListener("click", e => {
   else if (t.dataset.form) openForm(t.dataset.form, t);
   else if (t.dataset.copy) copyData(t.dataset.copy, t);
   else if (t.dataset.wa) openWA(t.dataset.wa, t);
+  else if (t.dataset.note) startNote(t.dataset.note);
+  else if (t.dataset.ncancel) cancelNote(t.dataset.ncancel);
+  else if (t.dataset.nsave) saveNote(t.dataset.nsave);
   else if (t.dataset.pg){ page += +t.dataset.pg; render(); $("#tab-list").scrollIntoView({behavior:"smooth"}); }
 });
 $("#copyclose").onclick = () => { $("#copybox").hidden = true; };

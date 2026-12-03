@@ -228,85 +228,65 @@ section.inl{animation:inl .35s ease}
 var _h2c;function loadH2C(){if(window.html2canvas)return Promise.resolve();return _h2c||(_h2c=new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";s.onload=ok;s.onerror=function(){_h2c=null;no(new Error("html2canvas"))};document.head.appendChild(s)}))}
 window.addEventListener("load",function(){setTimeout(function(){loadH2C().catch(function(){})},2500)});
 // ====== GANTI INI dengan URL Web App dari Apps Script ======
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCDks2Xg0G7r6Narsc_QfyfPtDha2uPiJUGwcwi7sFr2y4o_h4dYAdHb7JuCEqp9wv/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyz6ChrpjM8lKslbCi2muwxLPVQ7IlIxSH1LN6GJN_SN_sx65q-fqms9ZScfkTsAcEG/exec";
 
 // Mode tes: true = validasi dimatikan, boleh lanjut/geser halaman & kirim kosong. Set false saat rilis.
 let TEST_MODE = false;
 
 // ====== Daftar pilihan dropdown (isi sesuai form asli, tidak terlihat di screenshot) ======
-const VENDOR = ["MYROBIN"];
 const SUMBER = ["Facebook","Instagram","Whatsapp Status","Whatsapp Group / Channel","Teman / Saudara yang bukan karyawan SPX","Karyawan SPX (Kurir, Operator, Admin, Dll)","PIC Vendor","Mencari di Google / Iklan Google","Pintarnya","Kitalulus","Jobstreet","Linkedin","Glints"];
 const AGAMA = ["Islam","Kristen Protestan","Kristen Katolik","Budha","Konghucu","Hindu"];
-const PEND = ["SD","SMP atau sederajat","SMA / SMK atau sederajat","D3/D4/S1"];
 const HUB = "Baleendah Hub|Cicalengka Hub|Pacet Bandung Hub|Rancaekek Hub|Solokan Jeruk Hub|Bojongsoang Hub|Majalaya Hub|Cileunyi Hub|Balonggede Hub|Bandung Timur Hub|Bojongloa Kidul Hub|Banjaran Hub|Ciwidey Hub|Pangalengan Hub|Soreang Hub|Arjasari Hub|Dayeuhkolot 2 Hub|Katapang Hub|Dayeuhkolot Hub|Margaasih Hub|Bandung Kulon Hub|Bandung Utara Hub|Cibabat Hub|Ngamprah Hub|Bandung Barat Hub|Sindangkerta Hub|Batujajar Hub|Gununghalu Hub|Cipatat Hub|Cimahi Hub|Cimahi Tengah Hub|Cimahi Utara Hub|Cipeundeuy Kab. Bandung Barat Hub|Antapani Hub|Lembang Hub|Astana Anyar Hub|Bojongloa Kaler Hub|Bandung Hub|Kiaracondong Hub|Coblong Hub|Cibeunying Kidul Hub|Sukajadi Hub|Panyileukan Hub|Cipadung Kulon Hub|Cidadap Hub|Regol 2 Hub|Babakan Ciparay 3 Hub|Cikancung Hub|Pasirjambu 2 Hub|Andir Hub|Cihampelas Hub|Arcamanik Hub|Cipongkor Hub|Ciparay Hub|Rancasari Hub|Cimahi Tengah 2 Hub|Ciparay 2 Hub|Cimahi Selatan Hub|Lengkong Kota Bandung Hub|Rancabali Hub|Cisarua Kab. Bandung Barat Hub|Bojongsoang 2 Hub|Cimahi Utara 2 Hub|Ibun Hub|Kutawaringin 2 Hub|Arjasari 2 Hub|Paseh 3 Hub|Banjaran 3 Hub|Cicalengka 2 Hub|Cibeunying Kidul 2 Hub|Pangalengan 2 Hub|Regol 4 Hub|Baleendah 4 Hub|Baleendah 5 Hub|Margaasih 4 Hub|Cimahi Tengah 3 Hub|Kutawaringin Hub|Agrabinta Hub|Bantargadung Hub|Campaka Hub|Cianjur Hub|Cibadak Hub|Cibinong Cianjur 2 Hub|Cibinong Cianjur Hub|Cicantayan Hub|Cicurug 2 Hub|Cicurug Hub|Cidadap Sukabumi Hub|Cidahu Kab. Sukabumi Hub|Cidaun 2 Hub|Cidaun Hub|Ciemas 3 Hub|Ciemas Hub|Cijati Hub|Cikadu Hub|Cikakak Hub|Cikalongkulon Hub|Cikembar Hub|Cikidang Hub|Cilaku Hub|Cimanggu 3 Hub|Ciracap Hub|Cireunghas Hub|Cisolok Hub|Cugenang Hub|Curugkembar Hub|Geger Bitung Hub|Gunung Guruh Hub|Gunungpuyuh Hub|Haurwangi Hub|Jampang Kulon Hub|Jampang Tengah Hub|Kab. Sukabumi Hub|Kabandungan Hub|Kadupandak Hub|Kalapa Nunggal Hub|Kalibunder Hub|Leles 2 Hub|Lengkong Hub|MH Cibinong Cianjur Hub|Mande Hub|Nagrak Sukabumi Hub|Nyalindung Hub|Pabuaran Kab. Sukabumi Hub|Pacet Hub|Pacet Kab. Cianjur 2 Hub|Pagelaran Kab. Cianjur Hub|Parakan Salak Hub|Parung Kuda Hub|Pasirkuda Hub|Pelabuhan Ratu Hub|Purabaya Hub|Sagaranten Hub|Sawah Gede Hub|Selabintana Sukabumi Hub|Simpenan Hub|Sindangbarang Hub|Sukabumi Hub|Sukalarang Hub|Sukaluyu Hub|Sukanagara Hub|Sukaraja Sukabumi Hub|Sukaresmi Kab. Cianjur Hub|Surade Hub|Takokak Hub|Tegal Buleud Hub|Warungkiara Hub|Warungkondang Hub".split("|");
 const HUBUNGAN = ["Ayah","Ibu","Saudara laki-laki","Saudara Perempuan","Suami","Istri","Anak","Lainnya"];
 const SIM = ["A","A Umum","B1","B1 Umum","B2","B2 Umum","C"];
 
-const SU = ["Sudah","Belum"];
 const FILEHINT = "Upload 1 file gambar. Maks 980 KB (otomatis dikompres).";
-const BULAN = "Isi dengan format hanya angka dalam hitungan bulan.\nBenar: 12, 1, 100\nSalah: 12Bulan, bulan 12, 12 bulan";
 
 // t: text|email|tel|num|date|select|radio|check|file|declare
 const S = [
  {h:null, f:[
   {k:"email",l:"Masukan Email Pribadi Anda",t:"email",r:1,hint:"Isi dengan email pribadi anda, pastikan alamat email valid, karena informasi dari SPX akan dikirim ke email tersebut"},
-  {k:"vendor",l:"Mendapatkan Informasi Dari Vendor Mana?",t:"select",r:1,o:VENDOR,fixed:"MYROBIN"},
-  {k:"sudah_info",l:"Apakah sebelumnya sudah mendapatkan informasi terkait posisi, area, skema kerja dan benefit untuk posisi yang dilamar ?",t:"radio",r:1,o:SU},
-  {k:"sumber_lowongan",l:"Mendapatkan informasi lowongan dari mana ?",t:"select",r:1,o:SUMBER},
-  {k:"pernah_spx",l:"Apakah sebelumnya sudah pernah bergabung di Shopee xpress?",t:"radio",r:1,o:SU}]},
+  {k:"sumber_lowongan",l:"Sumber Info Lowongan",t:"select",r:1,o:SUMBER},
+  {k:"kode_referal",l:"Kode Referal",t:"text",r:0,up:1,hint:"Isi jika Anda memiliki kode referal. Kosongkan jika tidak ada."}]},
  {h:"Hub Yang Dilamar", f:[
-  {k:"category",l:"Category",t:"radio",r:1,o:["Mitra","Plus","Dedicated"],only:"Mitra",hint:"• Kurir Mitra adalah individu yang bekerja secara independen sebagai mitra.\n• Kurir Plus adalah kurir dengan skema baru, dengan target pengiriman lebih fleksibel dan pendapatan bulanan yang tetap.\n• Kurir Dedicated adalah kurir yang memiliki jam kerja yang sudah ditentukan."},
+  {k:"category",l:"Tipe Kurir",t:"radio",r:1,o:["Mitra","Plus","Dedicated"],only:"Mitra",hint:"• Kurir Mitra adalah individu yang bekerja secara independen sebagai mitra.\n• Kurir Plus adalah kurir dengan skema baru, dengan target pengiriman lebih fleksibel dan pendapatan bulanan yang tetap.\n• Kurir Dedicated adalah kurir yang memiliki jam kerja yang sudah ditentukan."},
   {k:"posisi",l:"Posisi Yang Dilamar",t:"radio",r:1,o:["Rider","Driver"],hint:"• Rider = Kurir Motor\n• Driver = Kurir Mobil"},
-  {k:"agama",l:"Agama",t:"select",r:1,o:AGAMA},
-  {k:"pendidikan",l:"Pendidikan Terakhir",t:"select",r:1,o:PEND},
-  {k:"hub",l:"Hub Yang Dilamar",t:"select",r:1,o:HUB}]},
+  {k:"region",l:"Region / Area",t:"radio",r:1,o:["Jabodetabek","Jawa Barat","Jawa Tengah","Jawa Timur","Bali-Nusra","Kalimantan","Sulawesi","Sumbagut","Sumbagsel"],only:"Jawa Barat",onlyLabel:"area"},
+  {k:"hub",l:"Hub yang dilamar (Jawa Barat)",t:"select",r:1,o:HUB}]},
  {h:"Data Diri", f:[
   {k:"nama",l:"Nama Lengkap Sesuai KTP",t:"text",r:1,up:1,b:1,hint:"Isi dengan huruf besar semua, pastikan kembali nama yang diisi sudah sesuai dengan nama yang ada di KTP"},
-  {k:"ktp",l:"Nomor KTP (16 Digit )",t:"tel",r:1,digits:16},
-  {k:"wa",l:"Nomor WhatsApp",t:"tel",r:1,wa:1,b:1,hint:"Isi nomor diawali dengan angka 0"},
-  {k:"telp_darurat",l:"Nomor Telephone Darurat Yang Bisa Dihubungi",t:"tel",r:1,wa:1,b:1,hint:"Isi nomor diawali dengan angka 0"},
-  {k:"nama_darurat",l:"Nama pemilik Nomor Telephone Darurat",t:"text",r:1},
-  {k:"hubungan_darurat",l:"Hubungan dengan Nomor Telephone Darurat",t:"select",r:1,o:HUBUNGAN},
-  {k:"jenis_kelamin",l:"Jenis Kelamin",t:"radio",r:1,o:["Pria","Wanita"],b:1,hint:"Jenis Kelamin Anda"},
+  {k:"ktp",l:"Nomor KTP (16 Digit)",t:"tel",r:1,digits:16},
   {k:"tgl_lahir",l:"Tanggal Lahir",t:"date",r:1,b:1,hint:"Tanggal Lahir Anda (Pastikan sesuai format)"},
+  {k:"wa",l:"Nomor WhatsApp Aktif",t:"tel",r:1,wa:1,b:1,hint:"Isi nomor diawali dengan angka 0"},
+  {k:"telp_darurat",l:"Nomor Telepon Darurat Yang Bisa Dihubungi",t:"tel",r:1,wa:1,b:1,hint:"Isi nomor diawali dengan angka 0"},
+  {k:"nama_darurat",l:"Nama Pemilik Nomor Telepon Darurat",t:"text",r:1},
+  {k:"hubungan_darurat",l:"Hubungan dengan Nomor Telepon Darurat",t:"select",r:1,o:HUBUNGAN},
+  {k:"jenis_kelamin",l:"Jenis Kelamin",t:"radio",r:1,o:["Pria","Wanita"],b:1,hint:"Jenis Kelamin Anda"},
+  {k:"agama",l:"Agama",t:"select",r:1,o:AGAMA},
   {k:"kota",l:"Kota/Kabupaten (Domisili)",t:"text",r:1},
   {k:"kecamatan",l:"Kecamatan (Domisili)",t:"text",r:1},
-  {k:"kelurahan",l:"Kelurahan (Domisili)",t:"text",r:1},
   {k:"alamat",l:"Alamat Lengkap (Domisili)",t:"text",r:1},
-  {k:"no_sim",l:"No. SIM",t:"text",r:1,b:1,hint:"SIM yang Anda Daftarkan"},
-  {k:"type_sim",l:"Type SIM",t:"select",r:1,o:SIM,b:1,hint:"SIM yang Anda Daftarkan"},
+  {k:"no_sim",l:"Nomor SIM yang masih aktif",t:"text",r:1,b:1,hint:"SIM yang Anda Daftarkan"},
+  {k:"type_sim",l:"Tipe SIM yang Anda daftarkan",t:"select",r:1,o:SIM,b:1,hint:"SIM yang Anda Daftarkan"},
   {k:"masa_sim",l:"Masa Berlaku SIM",t:"date",r:1,b:1,hint:"SIM yang Anda Daftarkan (Pastikan sesuai format)"},
-  {k:"kendaraan",l:"Jenis & Merk Kendaraan",t:"text",r:1},
-  {k:"tahun_kendaraan",l:"Tahun Pembuatan Kendaraan",t:"tel",r:1,digits:4},
-  {k:"plat",l:"No. Polisi Kendaraan (Plat Nomor)",t:"text",r:1,up:1,plat:1,hint:"Contoh penulisan : A123BC"},
-  {k:"no_stnk",l:"No. STNK",t:"text",r:1},
+  {k:"plat",l:"Nomor Polisi Kendaraan atau Plat Nomor",t:"text",r:1,up:1,plat:1,hint:"Contoh penulisan : A123BC"},
+  {k:"no_stnk",l:"Nomor STNK",t:"text",r:1},
   {k:"tgl_stnk",l:"Tanggal Berlaku STNK",t:"date",r:1,b:1,hint:"Tanggal Berlaku STNK Kendaraan yang Anda Daftarkan (Pastikan sesuai format)"},
-  {k:"tgl_pajak",l:"Tanggal Berlaku Pajak Kendaraan",t:"date",r:1,b:1,hint:"Tanggal Berlaku Pajak Kendaraan yang Anda Daftarkan (Pastikan sesuai format)"},
-  {k:"no_rek",l:"No. Rekening",t:"tel",r:1,digits:0,hint:"masukan angka saja, jangan gunakan spasi, jangan gunakan huruf atau tanda baca lainnya"},
+  {k:"no_rek",l:"Nomor Rekening",t:"tel",r:1,digits:0,hint:"masukan angka saja, jangan gunakan spasi, jangan gunakan huruf atau tanda baca lainnya"},
   {k:"nama_rek",l:"Nama Pemilik Rekening",t:"text",r:1},
   {k:"bank",l:"Nama Bank",t:"text",r:1},
   {k:"foto_selfie",l:"Upload Foto Selfie",t:"file",r:1,hint:FILEHINT},
   {k:"foto_ktp",l:"Upload Foto KTP",t:"file",r:1,hint:FILEHINT},
   {k:"foto_sim",l:"Upload Foto SIM",t:"file",r:1,hint:FILEHINT},
   {k:"foto_stnk1",l:"Upload Foto STNK (Halaman 1)",t:"file",r:1,hint:FILEHINT},
-  {k:"foto_stnk2",l:"Upload Foto STNK (Halaman 2)",t:"file",r:1,hint:FILEHINT},
-  {k:"foto_ijazah",l:"Upload Foto ijazah",t:"file",r:0,hint:FILEHINT}]},
- {h:"Pengalaman Kerja Sebagai Kurir", f:[
-  {k:"lama_pengalaman",l:"Lama Pengalaman Kerja sebagai Kurir",t:"tel",r:1,digits:0,hint:BULAN+"\n\nJika tidak memiliki pengalaman silahkan mengisi dengan 0"},
-  {k:"ekspektasi",l:"Ekspektasi Lama Bekerja sebagai Kurir di SPX",t:"tel",r:1,digits:0,hint:BULAN}]},
- {h:"Informasi Tambahan untuk kandidat kurir", f:[
-  {k:"shopee_username",l:"Apa shopee username anda?",t:"text",r:1},
-  {k:"status_rumah",l:"Apa status rumah anda sekarang?",t:"radio",r:1,o:["Rumah KPR/Cicilan","Rumah Kepemilikan","Menyewa bulanan/tahunan","Tinggal bersama orangtua/ saudara"]},
-  {k:"tanggungan",l:"Berapa jumlah tanggungan Anda sekarang?",t:"radio",r:1,o:["1 Orang","2 Orang","3 Orang","> 3 Orang"]},
-  {k:"cicilan",l:"Cicilan apa yang anda miliki?",t:"check",r:1,hint:"Bisa memilih lebih dari 1 pilihan",o:["Rumah","Mobil","Motor","Elektronik","Kredit Serbaguna","Lain-lain","Tidak ada"]},
-  {k:"kartu_kredit",l:"Kartu kredit apa saja yang anda miliki?",t:"check",r:1,hint:"Bisa memilih lebih dari 1 pilihan",o:["BCA","BRI","BNI","Danamon","Mandiri","Lain-lain","Tidak ada"]},
-  {k:"aplikasi_keuangan",l:"Aplikasi keuangan apa saja yang Anda gunakan di bawah ini?",t:"check",r:1,hint:"Bisa memilih lebih dari 1 pilihan",o:["Ajaib","Bibit","Credit Pintar","Dana","Gopay","Home Credit","Julo","Kredivo","Mirae","Ovo","Pluang","Rupiah Cepat","SPayLater","Tidak ada"]}]},
+  {k:"foto_stnk2",l:"Upload Foto STNK (Halaman 2)",t:"file",r:1,hint:FILEHINT}]},
  {h:"Deklarasi Kesehatan Diri", f:[
   {k:"deklarasi",t:"radio",r:1,o:["Ya"],l:"Saya menyatakan bahwa kondisi fisik saya:",
    hint:"a. Tidak mempunyai gangguan penglihatan;\nb. Tidak mempunyai gangguan pendengaran;\nc. Tidak mempunyai gangguan penglihatan warna (buta warna);\nd. Tidak mempunyai riwayat penyakit/kondisi medis yang masih memerlukan pengobatan atau pemantauan; dan\ne. Tidak mempunyai keterbatasan fisik yang dapat memengaruhi kemampuan Anda dalam melaksanakan pekerjaan\n\nSaya menyatakan bahwa informasi kesehatan yang diberikan benar sesuai kondisi saya saat ini dan bersedia menjaga kerahasiaan data tersebut. Apabila ditemukan ketidaksesuaian data, saya bersedia menerima sanksi sesuai ketentuan yang berlaku."}]},
- {h:"Informasi & Ketentuan Pengiriman Data", info:`<div class="card info"><span class="badge">Informasi</span><h2>Data yang Akan Dikirim</h2><ul><li><b>Identitas:</b> nama, nomor KTP, tanggal lahir, jenis kelamin, agama, pendidikan.</li><li><b>Kontak &amp; alamat:</b> nomor WhatsApp, email, kontak darurat, alamat domisili.</li><li><b>SIM &amp; kendaraan:</b> data SIM, kendaraan, STNK, dan pajak.</li><li><b>Rekening:</b> nomor rekening, nama pemilik, dan bank.</li><li><b>Dokumen foto:</b> selfie, KTP, SIM, STNK, dan ijazah (jika ada).</li><li><b>Lainnya:</b> informasi tambahan dan deklarasi kesehatan.</li></ul><h3>Ketentuan</h3><ol><li>Data digunakan hanya untuk proses seleksi dan administrasi kurir.</li><li>Data hanya dapat diakses pihak yang berwenang dalam proses rekrutmen.</li><li>Data harus benar dan sesuai dokumen asli. Data yang tidak sesuai dapat membatalkan pendaftaran.</li><li>Data tidak diperjualbelikan atau dibagikan di luar kepentingan rekrutmen.</li><li>Untuk perbaikan data, silakan hubungi PIC sesuai area Anda.</li></ol></div>`, f:[
+ {h:"Informasi & Ketentuan Pengiriman Data", info:`<div class="card info"><span class="badge">Informasi</span><h2>Data yang Akan Dikirim</h2><ul><li><b>Identitas:</b> nama, nomor KTP, tanggal lahir, jenis kelamin, dan agama.</li><li><b>Kontak &amp; alamat:</b> nomor WhatsApp, email, kontak darurat, alamat domisili, dan kode referal (jika ada).</li><li><b>SIM &amp; kendaraan:</b> data SIM, plat nomor, dan STNK.</li><li><b>Rekening:</b> nomor rekening, nama pemilik, dan bank.</li><li><b>Dokumen foto:</b> selfie, KTP, SIM, dan STNK (halaman 1 dan 2).</li><li><b>Lainnya:</b> pilihan hub, tipe kurir, dan deklarasi kesehatan.</li></ul><h3>Ketentuan</h3><ol><li>Dengan mengirimkan data dan dokumen melalui formulir ini, saya menyatakan telah membaca dan menyetujui syarat dan ketentuan yang berlaku.</li><li>Saya memberikan persetujuan kepada vendor BPO untuk menggunakan, memproses, dan melakukan verifikasi atas data pribadi yang saya berikan untuk keperluan rekrutmen, administrasi, dan kebutuhan operasional sesuai ketentuan yang berlaku.</li><li>Saya menyatakan bahwa seluruh informasi dan dokumen yang saya berikan adalah benar, lengkap, dan dapat dipertanggungjawabkan. Apabila di kemudian hari ditemukan ketidaksesuaian, kesalahan, atau informasi yang tidak benar, saya memahami bahwa hal tersebut dapat memengaruhi proses rekrutmen maupun status keikutsertaan saya dalam proses seleksi.</li><li>Data hanya dapat diakses pihak yang berwenang dalam proses rekrutmen.</li><li>Data tidak diperjualbelikan atau dibagikan di luar kepentingan rekrutmen.</li><li>Untuk perbaikan data, silakan hubungi PIC sesuai area Anda.</li></ol></div>`, f:[
   {k:"persetujuan",l:"Persetujuan Pengiriman Data",t:"check",r:1,o:["Saya telah membaca dan menyetujui informasi dan ketentuan di atas, serta menyatakan data yang saya kirim adalah benar."]}]}
 ];
+
 
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -325,7 +305,7 @@ function fieldHTML(f){
     h += f.fixed ? `<select ${n} disabled aria-readonly="true"><option value="${esc(f.fixed)}" selected>${esc(f.fixed)}</option></select>` : `<select ${n}><option value="">Pilih</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
   } else if (f.t==="radio" || f.t==="check") {
     const ty = f.t==="radio" ? "radio" : "checkbox";
-    h += f.o.map(o=>`<label class="opt"><input type="${ty}" ${n} value="${esc(o)}"${f.only===o?" checked":""}${f.only&&f.only!==o?" disabled":""}>${esc(o)}</label>`).join("") + (f.only ? `<div class="hint lockhint" style="margin-top:8px">Saat ini pendaftaran hanya tersedia untuk kategori ${esc(f.only)}.</div>` : "");
+    h += f.o.map(o=>`<label class="opt"><input type="${ty}" ${n} value="${esc(o)}"${f.only===o?" checked":""}${f.only&&f.only!==o?" disabled":""}>${esc(o)}</label>`).join("") + (f.only ? `<div class="hint lockhint" style="margin-top:8px">Saat ini pendaftaran hanya tersedia untuk ${esc(f.onlyLabel||"kategori")} ${esc(f.only)}.</div>` : "");
   } else if (f.t==="file") {
     h += `<label class="file">⬆ Tambah file<input type="file" accept="image/*" data-file="${f.k}"></label><div class="fn"></div><img class="prev" hidden alt="">`;
   }
