@@ -40,6 +40,7 @@ function doPost(e) {
     if (d.action === "list") return handleList(String(d.key || ""));
     if (d.action === "config") return handleConfig(d);
     if (d.action === "mark") return handleMark(d);
+    if (d.action === "sethub") return handleSetHub(d);
     if (d.action === "detail") return handleDetail(d);
     if (d.action === "photo") return handlePhoto(d);
     if (d.action === "prefill") return handlePrefill(d);
@@ -169,6 +170,7 @@ function doGet(e) {
 
 const PANEL_KEYS = JSON.parse(SECRETS.PANEL_KEYS || "{}");
 const ADMINS = ["wildhan"];
+const HUB_ALL = "Baleendah Hub|Cicalengka Hub|Pacet Bandung Hub|Rancaekek Hub|Solokan Jeruk Hub|Bojongsoang Hub|Majalaya Hub|Cileunyi Hub|Balonggede Hub|Bandung Timur Hub|Bojongloa Kidul Hub|Banjaran Hub|Ciwidey Hub|Pangalengan Hub|Soreang Hub|Arjasari Hub|Dayeuhkolot 2 Hub|Katapang Hub|Dayeuhkolot Hub|Margaasih Hub|Bandung Kulon Hub|Bandung Utara Hub|Cibabat Hub|Ngamprah Hub|Bandung Barat Hub|Sindangkerta Hub|Batujajar Hub|Gununghalu Hub|Cipatat Hub|Cimahi Hub|Cimahi Tengah Hub|Cimahi Utara Hub|Cipeundeuy Kab. Bandung Barat Hub|Antapani Hub|Lembang Hub|Astana Anyar Hub|Bojongloa Kaler Hub|Bandung Hub|Kiaracondong Hub|Coblong Hub|Cibeunying Kidul Hub|Sukajadi Hub|Panyileukan Hub|Cipadung Kulon Hub|Cidadap Hub|Regol 2 Hub|Babakan Ciparay 3 Hub|Cikancung Hub|Pasirjambu 2 Hub|Andir Hub|Cihampelas Hub|Arcamanik Hub|Cipongkor Hub|Ciparay Hub|Rancasari Hub|Cimahi Tengah 2 Hub|Ciparay 2 Hub|Cimahi Selatan Hub|Lengkong Kota Bandung Hub|Rancabali Hub|Cisarua Kab. Bandung Barat Hub|Bojongsoang 2 Hub|Cimahi Utara 2 Hub|Ibun Hub|Kutawaringin 2 Hub|Arjasari 2 Hub|Paseh 3 Hub|Banjaran 3 Hub|Cicalengka 2 Hub|Cibeunying Kidul 2 Hub|Pangalengan 2 Hub|Regol 4 Hub|Baleendah 4 Hub|Baleendah 5 Hub|Margaasih 4 Hub|Cimahi Tengah 3 Hub|Kutawaringin Hub|Agrabinta Hub|Bantargadung Hub|Campaka Hub|Cianjur Hub|Cibadak Hub|Cibinong Cianjur 2 Hub|Cibinong Cianjur Hub|Cicantayan Hub|Cicurug 2 Hub|Cicurug Hub|Cidadap Sukabumi Hub|Cidahu Kab. Sukabumi Hub|Cidaun 2 Hub|Cidaun Hub|Ciemas 3 Hub|Ciemas Hub|Cijati Hub|Cikadu Hub|Cikakak Hub|Cikalongkulon Hub|Cikembar Hub|Cikidang Hub|Cilaku Hub|Cimanggu 3 Hub|Ciracap Hub|Cireunghas Hub|Cisolok Hub|Cugenang Hub|Curugkembar Hub|Geger Bitung Hub|Gunung Guruh Hub|Gunungpuyuh Hub|Haurwangi Hub|Jampang Kulon Hub|Jampang Tengah Hub|Kab. Sukabumi Hub|Kabandungan Hub|Kadupandak Hub|Kalapa Nunggal Hub|Kalibunder Hub|Leles 2 Hub|Lengkong Hub|MH Cibinong Cianjur Hub|Mande Hub|Nagrak Sukabumi Hub|Nyalindung Hub|Pabuaran Kab. Sukabumi Hub|Pacet Hub|Pacet Kab. Cianjur 2 Hub|Pagelaran Kab. Cianjur Hub|Parakan Salak Hub|Parung Kuda Hub|Pasirkuda Hub|Pelabuhan Ratu Hub|Purabaya Hub|Sagaranten Hub|Sawah Gede Hub|Selabintana Sukabumi Hub|Simpenan Hub|Sindangbarang Hub|Sukabumi Hub|Sukalarang Hub|Sukaluyu Hub|Sukanagara Hub|Sukaraja Sukabumi Hub|Sukaresmi Kab. Cianjur Hub|Surade Hub|Takokak Hub|Tegal Buleud Hub|Warungkiara Hub|Warungkondang Hub".split("|");
 
 const PANEL_COLS = ["id", "timestamp", "nama", "wa", "email", "category", "posisi", "hub", "kota", "type_sim", "kendaraan", "plat", "pernah_spx", "folder"];
 
@@ -221,6 +223,24 @@ function locate(d) {
   return { sh: sh, row: row, rec: rec, who: who };
 }
 
+function handleSetHub(d) {
+  const hub = String(d.hub || "").trim();
+  if (!hub || HUB_ALL.indexOf(hub) < 0) fail("Hub tidak dikenal.");
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const L = locate(d);
+    const headers = readHeaders(L.sh);
+    const ci = headers.indexOf("hub");
+    if (ci < 0) fail("Kolom hub tidak ditemukan di sheet.");
+    const cell = L.sh.getRange(L.row, START_COL + ci);
+    cell.setNumberFormat("@");
+    cell.setValue(hub);
+    return out({ ok: true, id: String(d.id), hub: hub, pic: picOfHub(hub) });
+  } finally {
+    lock.releaseLock();
+  }
+}
 function handleMark(d) {
   const L = locate(d);
   const done = d.status === "done";
