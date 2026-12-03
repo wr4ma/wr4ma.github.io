@@ -1,10 +1,12 @@
-# Letakkan file ini di repo pada: .github/workflows/apply-update.yml
+ # Letakkan file ini di repo pada: .github/workflows/apply-update.yml
 #
 # Cara pakai:
 #   1. Unggah (commit) update.zip ke root repo, di branch main.
 #   2. Workflow ini otomatis mengekstrak semua file .html di dalamnya ke repo
-#      (menimpa file lama dengan nama yang sama), menghapus update.zip, lalu commit.
+#      (menimpa file lama dengan nama yang sama), dan file apps-script/*.gs
+#      (kode Apps Script yang diambil Loader), menghapus update.zip, lalu commit.
 #   3. GitHub Pages memperbarui situs setelah commit tersebut.
+#   4. Apps Script mengambil Code.gs terbaru dalam sekitar 5 sampai 10 menit.
 name: Terapkan update.zip
 
 on:
@@ -48,9 +50,10 @@ jobs:
           rm -rf "$RUNNER_TEMP/upd" && mkdir -p "$RUNNER_TEMP/upd"
           unzip -q update.zip -d "$RUNNER_TEMP/upd"
           rm -rf "$RUNNER_TEMP/upd/__MACOSX"
-          count=$(find "$RUNNER_TEMP/upd" -type f -name '*.html' | wc -l)
-          if [ "$count" -eq 0 ]; then
-            echo "::error::update.zip tidak berisi file .html"
+          hcount=$(find "$RUNNER_TEMP/upd" -type f -name '*.html' | wc -l)
+          gcount=$(find "$RUNNER_TEMP/upd/apps-script" -maxdepth 1 -type f -name '*.gs' 2>/dev/null | wc -l)
+          if [ "$hcount" -eq 0 ] && [ "$gcount" -eq 0 ]; then
+            echo "::error::update.zip tidak berisi file .html maupun apps-script/*.gs"
             exit 1
           fi
           while IFS= read -r f; do
@@ -63,14 +66,35 @@ jobs:
               exit 1
             fi
           done < <(find "$RUNNER_TEMP/upd" -type f -name '*.html')
+          if [ "$gcount" -gt 0 ]; then
+            while IFS= read -r f; do
+              if [ ! -s "$f" ] || ! grep -q 'function doPost' "$f"; then
+                echo "::error::File .gs tidak valid (tidak ada doPost): $f"
+                exit 1
+              fi
+              if [ "$(stat -c%s "$f")" -gt 90000 ]; then
+                echo "::error::File .gs terlalu besar (maks 90 KB, batas cache Loader): $f"
+                exit 1
+              fi
+              if grep -Eq 'PANEL_KEYS[[:space:]]*=[[:space:]]*\{[[:space:]]*"?[A-Za-z]' "$f" || grep -Eq 'FOLDER_ID[[:space:]]*=[[:space:]]*"[A-Za-z0-9_-]{25,}"' "$f"; then
+                echo "::error::Terdeteksi kode akses atau ID folder tertulis langsung di $f. Pakai SECRETS dari Script properties, jangan commit nilai asli ke repo publik."
+                exit 1
+              fi
+            done < <(find "$RUNNER_TEMP/upd/apps-script" -maxdepth 1 -type f -name '*.gs')
+          fi
           echo "File yang akan diterapkan:"
-          (cd "$RUNNER_TEMP/upd" && find . -type f -name '*.html' | sort)
+          (cd "$RUNNER_TEMP/upd" && find . -type f \( -name '*.html' -o -path './apps-script/*.gs' \) | sort)
 
-      - name: Salin file HTML ke repo
+      - name: Salin file ke repo
         if: steps.cek.outputs.ada == 'true'
         run: |
+          set -euo pipefail
           cd "$RUNNER_TEMP/upd"
           find . -type f -name '*.html' -exec cp --parents {} "$GITHUB_WORKSPACE" \;
+          if [ -d apps-script ]; then
+            mkdir -p "$GITHUB_WORKSPACE/apps-script"
+            find apps-script -maxdepth 1 -type f -name '*.gs' -exec cp {} "$GITHUB_WORKSPACE/apps-script/" \;
+          fi
 
       - name: Hapus update.zip lalu commit
         if: steps.cek.outputs.ada == 'true'
@@ -83,6 +107,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan pada file."
           else
-            git commit -q -m "Update halaman dari update.zip" -m "$(git diff --cached --name-status)"
+            git commit -q -m "Update halaman dan kode dari update.zip" -m "$(git diff --cached --name-status)"
             git push
           fi
