@@ -112,7 +112,8 @@ function doPost(e) {
     const m = String((err && err.message) || err);
     if (m.indexOf("USER:") === 0) return out({ ok: false, error: m.slice(5) });
     console.error(err);
-    return out({ ok: false, error: "Terjadi kesalahan di server. Silakan coba lagi." });
+    const dbg = PropertiesService.getScriptProperties().getProperty("DEBUG") === "true";
+    return out({ ok: false, error: dbg ? "DEBUG: " + m + " | " + String((err && err.stack) || "").split("\n").slice(0, 3).join(" > ") : "Terjadi kesalahan di server. Silakan coba lagi." });
   }
 }
 
