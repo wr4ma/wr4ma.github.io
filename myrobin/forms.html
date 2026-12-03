@@ -119,6 +119,7 @@ section.inl{animation:inl .35s ease}
 .hero picture{display:block;width:100%}
 .bn{display:block;width:100%;height:auto;margin-bottom:-22px;border-radius:12px 12px 0 0;-webkit-mask-image:linear-gradient(to bottom,#000 68%,transparent 100%);mask-image:linear-gradient(to bottom,#000 68%,transparent 100%)}
 #bnfb{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px 16px;border-bottom:1px solid var(--line)}#bnfb[hidden]{display:none}
+.exw{margin:2px 0 14px}.exc{font-size:12px;color:var(--mut);margin-bottom:6px}.ex{display:block;width:100%;height:auto;border-radius:8px}
 </style>
 </head>
 <body>
@@ -254,9 +255,9 @@ const S = [
   {k:"region",l:"Region / Area",t:"radio",r:1,o:["Jabodetabek","Jawa Barat","Jawa Tengah","Jawa Timur","Bali-Nusra","Kalimantan","Sulawesi","Sumbagut","Sumbagsel"],only:"Jawa Barat",onlyLabel:"area"},
   {k:"hub",l:"Hub yang dilamar (Jawa Barat)",t:"select",r:1,o:HUB}]},
  {h:"Data Diri", f:[
-  {k:"nama",l:"Nama Lengkap Sesuai KTP",t:"text",r:1,up:1,b:1,hint:"Isi dengan huruf besar semua, pastikan kembali nama yang diisi sudah sesuai dengan nama yang ada di KTP"},
-  {k:"ktp",l:"Nomor KTP (16 Digit)",t:"tel",r:1,digits:16},
-  {k:"tgl_lahir",l:"Tanggal Lahir",t:"date",r:1,b:1,hint:"Tanggal Lahir Anda (Pastikan sesuai format)"},
+  {k:"nama",l:"Nama Lengkap Sesuai KTP",t:"text",r:1,up:1,b:1,ex:"ktp:nama",hint:"Isi dengan huruf besar semua, pastikan kembali nama yang diisi sudah sesuai dengan nama yang ada di KTP"},
+  {k:"ktp",l:"Nomor KTP (16 Digit)",t:"tel",r:1,digits:16,ex:"ktp:nik"},
+  {k:"tgl_lahir",l:"Tanggal Lahir",t:"date",r:1,b:1,ex:"ktp:tgl",hint:"Tanggal Lahir Anda (Pastikan sesuai format)"},
   {k:"wa",l:"Nomor WhatsApp Aktif",t:"tel",r:1,wa:1,b:1,hint:"Isi nomor diawali dengan angka 0"},
   {k:"telp_darurat",l:"Nomor Telepon Darurat Yang Bisa Dihubungi",t:"tel",r:1,wa:1,b:1,hint:"Isi nomor diawali dengan angka 0"},
   {k:"nama_darurat",l:"Nama Pemilik Nomor Telepon Darurat",t:"text",r:1},
@@ -266,12 +267,12 @@ const S = [
   {k:"kota",l:"Kota/Kabupaten (Domisili)",t:"text",r:1},
   {k:"kecamatan",l:"Kecamatan (Domisili)",t:"text",r:1},
   {k:"alamat",l:"Alamat Lengkap (Domisili)",t:"text",r:1},
-  {k:"no_sim",l:"Nomor SIM yang masih aktif",t:"text",r:1,b:1,hint:"SIM yang Anda Daftarkan"},
+  {k:"no_sim",l:"Nomor SIM yang masih aktif",t:"text",r:1,b:1,ex:"sim:no",hint:"SIM yang Anda Daftarkan"},
   {k:"type_sim",l:"Tipe SIM yang Anda daftarkan",t:"select",r:1,o:SIM,b:1,hint:"SIM yang Anda Daftarkan"},
-  {k:"masa_sim",l:"Masa Berlaku SIM",t:"date",r:1,b:1,hint:"SIM yang Anda Daftarkan (Pastikan sesuai format)"},
-  {k:"plat",l:"Nomor Polisi Kendaraan atau Plat Nomor",t:"text",r:1,up:1,plat:1,hint:"Contoh penulisan : A123BC"},
-  {k:"no_stnk",l:"Nomor STNK",t:"text",r:1},
-  {k:"tgl_stnk",l:"Tanggal Berlaku STNK",t:"date",r:1,b:1,hint:"Tanggal Berlaku STNK Kendaraan yang Anda Daftarkan (Pastikan sesuai format)"},
+  {k:"masa_sim",l:"Masa Berlaku SIM",t:"date",r:1,b:1,ex:"sim:masa",hint:"SIM yang Anda Daftarkan (Pastikan sesuai format)"},
+  {k:"plat",l:"Nomor Polisi Kendaraan atau Plat Nomor",t:"text",r:1,up:1,plat:1,ex:"stnk:plat",hint:"Contoh penulisan : A123BC"},
+  {k:"no_stnk",l:"Nomor STNK",t:"text",r:1,ex:"stnk:no"},
+  {k:"tgl_stnk",l:"Tanggal Berlaku STNK",t:"date",r:1,b:1,ex:"stnk:tgl",hint:"Tanggal Berlaku STNK Kendaraan yang Anda Daftarkan (Pastikan sesuai format)"},
   {k:"no_rek",l:"Nomor Rekening",t:"tel",r:1,digits:0,hint:"masukan angka saja, jangan gunakan spasi, jangan gunakan huruf atau tanda baca lainnya"},
   {k:"nama_rek",l:"Nama Pemilik Rekening",t:"text",r:1},
   {k:"bank",l:"Nama Bank",t:"text",r:1},
@@ -293,10 +294,63 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const files = {};
 let cur = 0;
 
+/* Contoh dokumen (data fiktif). Kotak merah = bagian yang harus diisi. */
+const EXS = (()=>{
+  const HL = (x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="none" stroke="#e03a2f" stroke-width="1.6"/>`;
+  const T = (x,y,s,t,o="")=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`;
+  const sil = (x,y,w,h)=>`<g fill="#000"><circle cx="${x+w/2}" cy="${y+h*.34}" r="${w*.22}"/><path d="M${x+w*.08} ${y+h}C${x+w*.1} ${y+h*.66} ${x+w*.3} ${y+h*.6} ${x+w/2} ${y+h*.6}S${x+w*.9} ${y+h*.66} ${x+w*.92} ${y+h}Z"/></g>`;
+  const svg = (vb,lbl,body)=>`<svg class="ex" viewBox="0 0 ${vb}" role="img" aria-label="${lbl}" font-family="Arial,Helvetica,sans-serif">${body}</svg>`;
+  function ktp(k){
+    const L=[["Nama","AHMAD SANTOSO"],["Tempat/Tgl Lahir","JAKARTA, 01-01-1991"],["Jenis Kelamin","LAKI-LAKI"],["Alamat","JALAN MAWAR NO 10"],["RT/RW","RT/RW: 001/001"],["Kel/Desa","KUNINGAN"],["Kecamatan","SETIABUDI"],["Agama","ISLAM"],["Status Perkawinan","BELUM KAWIN"],["Pekerjaan","KARYAWAN SWASTA"],["Kewarganegaraan","WNI"],["Berlaku Hingga","SEUMUR HIDUP"]];
+    let b=`<rect width="480" height="288" rx="6" fill="#9bbbd3"/><circle cx="330" cy="150" r="130" fill="#8fb2cc" opacity=".5"/><g text-anchor="middle" font-weight="700" fill="#111">${T(240,22,13,"PROVINSI DKI JAKARTA")}${T(240,38,13,"JAKARTA SELATAN")}</g>`;
+    b+=`<g fill="#111">${T(22,66,16,"NIK",'font-weight="700" font-family="monospace"')}${T(150,66,16,":",'font-family="monospace"')}${T(162,66,16,"1234567890123456",'font-weight="700" font-family="monospace" letter-spacing="1"')}`;
+    L.forEach((r,i)=>{const y=88+i*16,ind=(i>=4&&i<=6);b+=T(ind?44:22,y,11,r[0])+T(150,y,11,":"+r[1]);});
+    b+=T(262,120,10,"Golongan Darah: A")+`</g>`;
+    b+=`<rect x="372" y="72" width="86" height="104" fill="#e0201a"/>`+sil(372,72,86,104);
+    b+=`<g fill="#111" text-anchor="middle">${T(415,205,9.5,"JAKARTA SELATAN")}${T(415,218,9.5,"13-08-2021")}</g><path d="M376 252q18-8 30-4t24-24q8 14 4 24" fill="none" stroke="#111" stroke-width="1.6"/>`;
+    const h={nama:HL(18,76,242,16),nik:HL(16,48,340,24),tgl:HL(146,92,150,16)}[k];
+    return svg("480 288","Contoh KTP",b+h);
+  }
+  function sim(k){
+    let b=`<rect width="480" height="288" rx="6" fill="#fff" stroke="#ddd"/><rect width="480" height="58" rx="6" fill="#e0201a"/><rect y="40" width="480" height="18" fill="#e0201a"/>`;
+    b+=`<circle cx="52" cy="40" r="24" fill="#d4a82a"/><circle cx="52" cy="40" r="15" fill="#f3d36b"/>`;
+    b+=T(104,44,38,"INDONESIA",'fill="#fff" font-weight="700"')+T(318,24,11,"DRIVING LICENSE",'fill="#fff" font-weight="700"');
+    b+=T(106,80,15,"SURAT IZIN MENGEMUDI",'fill="#e0201a" font-weight="700"')+T(398,82,46,"C",'font-weight="700" fill="#111" text-anchor="middle"');
+    b+=T(398,99,10,"1234-5678-91011-1213",'fill="#111" text-anchor="middle"');
+    b+=`<g fill="#111" font-weight="700">`+[["1. AHMAD SANTOSO",138],["2. JAKARTA, 01-01-1991",153],["3. A - PRIA",168],["4. JALAN MAWAR NO 10",183]].map(r=>T(140,r[1],13,r[0])).join("")+T(158,198,13,"RT/RW: 001/001")+T(158,213,13,"KUNINGAN")+T(140,230,13,"5. KARYAWAN SWASTA")+T(140,245,13,"6. METRO JAYA")+`</g>`;
+    b+=sil(14,110,112,128).replace('fill="#000"','fill="#000"');
+    let bars="",x=16;[3,2,5,2,3,6,2,4,3,2,7,3,2,5,3,2,4,6].forEach((w,i)=>{if(i%2===0)bars+=`<rect x="${x}" y="254" width="${w}" height="18"/>`;x+=w+1.5;});
+    b+=`<g fill="#111">${bars}</g>`;
+    let qr="";for(let i=0;i<11;i++)for(let j=0;j<11;j++){if(((i*7+j*13+i*j)%3)===0||i%10===0&&j%10===0)qr+=`<rect x="${338+i*7}" y="${150+j*7}" width="6" height="6"/>`;}
+    b+=`<g fill="#111">${qr}</g>`+T(400,270,11,"06-06-2029",'text-anchor="middle" font-weight="700" fill="#111"');
+    const h={no:HL(332,88,134,15),masa:HL(352,258,96,16)}[k];
+    return svg("480 288","Contoh SIM",b+h);
+  }
+  function stnk(k){
+    let b=`<rect width="480" height="190" fill="#e9e9d3"/><rect width="60" height="5" fill="#8fc5d8"/><rect x="444" width="36" height="72" fill="#8fc5d8"/>`;
+    b+=`<circle cx="30" cy="30" r="14" fill="#d4a82a"/><g text-anchor="middle" fill="#111" font-weight="700">${T(150,22,7.5,"KEPOLISIAN NEGARA REPUBLIK INDONESIA")}${T(150,31,5.5,"INDONESIA NATIONAL POLICE",'font-weight="400"')}${T(150,42,7.5,"SURAT TANDA NOMOR KENDARAAN BERMOTOR")}${T(150,51,5.5,"VEHICLE REGISTRATION CERTIFICATE",'font-weight="400"')}</g>`;
+    b+=T(266,34,9,"NO:",'fill="#b22" font-size="7"')+T(282,34,11,"0123456789",'fill="#b22" letter-spacing="1"');
+    b+=`<circle cx="388" cy="34" r="17" fill="none" stroke="#777" stroke-width="1.2"/><path d="M360 40q16-6 30-2t30-24" fill="none" stroke="#222" stroke-width="1.2"/>`;
+    b+=`<path d="M428 8h20v14q0 8-10 12q-10-4-10-12z" fill="#111" transform="translate(-4 0)"/>`+T(434,50,10,"STNK",'font-weight="700" text-anchor="middle" fill="#111"');
+    let qr="";for(let i=0;i<7;i++)for(let j=0;j<7;j++)if((i*5+j*3+i*j)%2===0)qr+=`<rect x="${452+i*3}" y="${12+j*3}" width="2.6" height="2.6"/>`;
+    b+=`<g fill="#111">${qr}</g>`;
+    const left=[["NOMOR REGISTRASI",78,"A 1234 BC"],["NAMA PEMILIK",88],["ALAMAT",98],["TIPE",122],["JENIS",132],["MODEL",142],["TAHUN PEMBUATAN",152],["ISI SILINDER DAYA LISTRIK",162],["NOMOR RANGKA NIK",172],["NOMOR MESIN",182]];
+    b+=`<g fill="#111" font-size="7">`+left.map(r=>T(22,r[1],7,r[0])+T(140,r[1],7,":"+(r[2]?"  "+r[2]:""))).join("");
+    ["WARNA","BAHAN BAKAR","WARNA TNKB","TAHUN REGISTRASI","NOMOR BPKB","KODE LOKASI","NOMOR URUT PENDAFTARAN"].forEach((t,i)=>{b+=T(246,94+i*10,7,t)+T(352,94+i*10,7,":");});
+    b+=`</g><rect x="262" y="158" width="140" height="26" fill="#fff" stroke="#999"/>`+T(268,174,6,"BERLAKU SAMPAI:",'fill="#111"')+T(322,176,12,"06-06-2029",'font-weight="700" fill="#111"');
+    b+=`<rect x="404" y="76" width="68" height="12" fill="#111"/><rect x="404" y="88" width="68" height="80" fill="#fff" stroke="#999"/><path d="M438 88v80M404 128h68" stroke="#999"/>`;
+    const h={plat:HL(18,69,196,13),no:HL(262,22,116,17),tgl:HL(258,155,148,34)}[k];
+    return svg("480 190","Contoh STNK",b+h);
+  }
+  return {ktp,sim,stnk};
+})();
+function exHTML(s){ const [t,k]=s.split(":"); return `<div class="exw"><div class="exc">Contoh (data fiktif) — kotak merah = bagian yang diisi</div>${EXS[t](k)}</div>`; }
+
 function fieldHTML(f){
   const star = f.r ? ' <span class="req">*</span>' : '';
   let h = `<div class="card" data-k="${f.k}"><label class="q">${esc(f.l)}${star}</label>`;
   if (f.hint) h += `<div class="hint${f.b?' b':''}">${esc(f.hint)}</div>`;
+  if (f.ex) h += exHTML(f.ex);
   const n = `name="${f.k}"`;
   if (["text","email","tel","date"].includes(f.t)) {
     const ty = f.t==="tel" ? 'inputmode="numeric"' : "";
