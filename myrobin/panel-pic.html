@@ -127,6 +127,7 @@ button.ib svg{width:20px;height:20px;display:block}
 .tl{animation:tabl .42s cubic-bezier(.2,.8,.2,1) backwards}.tr{animation:tabr .42s cubic-bezier(.2,.8,.2,1) backwards}}
 main{overflow-x:clip}
 @supports not (overflow:clip){.tl,.tr{animation:none!important}.lens i.pop{animation:none!important}}
+.chips .ok{background:rgba(48,209,88,.22);border-color:rgba(48,209,88,.55);color:#b8f2c8}
 .chips .dup{background:rgba(255,159,10,.25);border-color:rgba(255,159,10,.6);color:#ffd9a0}
 .dupn{margin:0 0 12px;padding:9px 12px;border-radius:14px;background:rgba(255,159,10,.12);border:1px solid rgba(255,159,10,.35);font-size:13px;color:#ffd9a0;line-height:1.45;word-break:break-word}
 .nt{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
@@ -262,9 +263,12 @@ function fill(sel, vals, all){
   sel.innerHTML = '<option value="">'+all+'</option>' + [...new Set(vals.filter(Boolean))].sort().map(v => '<option>'+esc(v)+'</option>').join("");
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : "";
 }
+const EXP = new Set(), DOCS = new Set();
 function dls(r){
   if (!r.fotos) return "";
-  return '<div class="dls"><span>Unduh foto</span><div class="dg">' + r.fotos.split(",").map(f => '<button data-dl="'+f+'" data-id="'+esc(r.id)+'">'+(PHOTO_LABEL[f]||f)+'</button>').join("") + '</div></div>';
+  const id = esc(r.id), open = DOCS.has(String(r.id));
+  return '<div class="dls"><div class="grid2"><button class="btn pri" data-dlall="'+id+'">Download Semua Dokumen</button><button class="btn" data-docs="'+id+'">'+(open ? "Sembunyikan Dokumen" : "Tampilkan Dokumen")+'</button></div>' +
+    (open ? '<div class="dg" style="margin-top:8px">' + r.fotos.split(",").map(f => '<button data-dl="'+f+'" data-id="'+id+'">'+(PHOTO_LABEL[f]||f)+'</button>').join("") + '</div>' : "") + '</div>';
 }
 /* ===== DATA GANDA ===== */
 let DUPI = new Map();
@@ -421,16 +425,18 @@ $("#tab-abs").addEventListener("click", async e => {
   }
 });
 function row(r){
-  const id = esc(r.id), dn = isDone(r);
+  const id = esc(r.id), dn = isDone(r), open = EXP.has(String(r.id));
   return '<div class="card row'+(dn?' done':'')+'">'+
     '<div class="rh"><div class="who2"><div class="av'+((r.id in THUMBS) || !hasSelfie(r) ? '' : ' ld')+'" data-av="'+id+'">'+(THUMBS[r.id] ? '<img alt="Selfie" src="'+THUMBS[r.id]+'">' : (hasSelfie(r) && !(r.id in THUMBS) ? '' : PERSON))+'</div><div><h3>'+esc(r.nama)+'</h3><div class="t">'+esc(r.timestamp)+'</div></div></div>'+(ADMIN?'<span class="area">'+esc((AREAS[r.pic]||[r.pic])[0])+'</span>':'')+'</div>'+
-    '<div class="chips"><span class="h">'+esc(r.hub)+'</span><span>'+esc(r.category)+'</span><span>'+esc(r.posisi)+'</span>'+(dupOf(r).length?'<span class="dup">Ganda</span>':'')+'</div>'+
-    '<div class="meta">'+esc(r.kota)+' · SIM '+esc(r.type_sim)+' · '+(r.kendaraan?esc(r.kendaraan)+' ':'')+esc(r.plat)+'</div>'+hubHtml(r)+dupHtml(r)+
-    '<button class="btn pri block" data-form="'+id+'">Buka Form SPX</button>'+
+    '<div class="chips"><span class="h">'+esc(r.hub)+'</span><span>'+esc(r.category)+'</span><span>'+esc(r.posisi)+'</span>'+(dupOf(r).length?'<span class="dup">Ganda</span>':'')+(dn?'<span class="ok">Done</span>':'')+'</div>'+
+    '<div class="meta">'+esc(r.kota)+' · SIM '+esc(r.type_sim)+' · '+(r.kendaraan?esc(r.kendaraan)+' ':'')+esc(r.plat)+'</div>'+
+    '<button class="btn block" style="margin-top:10px" data-det="'+id+'">'+(open ? "Tutup Detail" : "Detail")+'</button>'+
+    (open ? hubHtml(r)+dupHtml(r)+
+    '<button class="btn pri block" style="margin-top:10px" data-form="'+id+'">Buka Form SPX</button>'+
     '<div class="grid2"><button class="btn wa" data-wa="'+id+'">'+WAI+'WhatsApp</button><button class="btn" data-copy="'+id+'">Salin Data</button></div>'+
     '<button class="btn block" style="margin-top:8px" data-full="'+id+'">Data Lengkap</button>'+
     dls(r)+
-    '<div class="mk"><span>Status Form SPX</span><div class="seg"><button data-id="'+id+'" data-s="belum" class="'+(dn?'':'on')+'">Tidak done</button><button data-id="'+id+'" data-s="done" class="'+(dn?'on':'')+'">Done</button></div></div>'+noteHtml(r)+'</div>';
+    '<div class="mk"><span>Status Form SPX</span><div class="seg"><button data-id="'+id+'" data-s="belum" class="'+(dn?'':'on')+'">Tidak done</button><button data-id="'+id+'" data-s="done" class="'+(dn?'on':'')+'">Done</button></div></div>'+noteHtml(r) : '')+'</div>';
 }
 function render(){
   const q = $("#q").value.trim().toLowerCase(), h = $("#fHub").value, c = $("#fCat").value, a = $("#fArea").value, st = $("#fStat").value;
@@ -517,17 +523,29 @@ async function openForm(id, btn){
   }catch(e){ if (w) w.close(); toast(e.message || "Gagal membuka Form SPX"); }
   btn.disabled = false; btn.textContent = old;
 }
-async function download(id, field, btn){
-  const r = DATA.find(x => x.id === id); if (!r) return;
-  const old = btn.textContent; btn.disabled = true; btn.textContent = "…";
-  try{
+async function saveFoto(r, id, field){
     const j = await call({action:"photo", key:KEY, id, field});
     const bin = atob(j.data), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
     const name = (r.nama || "pendaftar").replace(/[^A-Za-z0-9]+/g,"_") + "_" + (PHOTO_LABEL[field] || field).replace(/ /g,"") + ".jpg";
     const u = URL.createObjectURL(new Blob([a], {type: j.mime || "image/jpeg"})), el = document.createElement("a");
     el.href = u; el.download = name; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
-  }catch(e){ toast(e.message || "Gagal mengunduh foto"); }
+}
+async function download(id, field, btn){
+  const r = DATA.find(x => x.id === id); if (!r) return;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "…";
+  try{ await saveFoto(r, id, field); }catch(e){ toast(e.message || "Gagal mengunduh foto"); }
   btn.disabled = false; btn.textContent = old;
+}
+async function downloadAll(id, btn){
+  const r = DATA.find(x => String(x.id) === String(id)); if (!r || !r.fotos) return;
+  const list = r.fotos.split(","), old = btn.textContent; btn.disabled = true; let ok = 0, bad = 0;
+  for (let i = 0; i < list.length; i++){
+    btn.textContent = "Mengunduh " + (i + 1) + "/" + list.length + "…";
+    try{ await saveFoto(r, r.id, list[i]); ok++; }catch(e){ bad++; }
+    if (i < list.length - 1) await new Promise(res => setTimeout(res, 700));
+  }
+  btn.disabled = false; btn.textContent = old;
+  toast(bad ? ok + " dokumen terunduh, " + bad + " gagal" : "Semua dokumen terunduh (" + ok + ")");
 }
 function fmtDate(v){ const t = String(v || "").split("-"); return t.length === 3 ? t[2] + "-" + t[1] + "-" + t[0] : (v || ""); }
 function fmtCopy(d){
@@ -663,6 +681,9 @@ $("#list").addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.s) mark(t.dataset.id, t.dataset.s);
   else if (t.dataset.dl) download(t.dataset.id, t.dataset.dl, t);
+  else if (t.dataset.dlall) downloadAll(t.dataset.dlall, t);
+  else if (t.dataset.docs){ const k = String(t.dataset.docs); DOCS.has(k) ? DOCS.delete(k) : DOCS.add(k); render(); }
+  else if (t.dataset.det){ const k = String(t.dataset.det); EXP.has(k) ? EXP.delete(k) : EXP.add(k); render(); }
   else if (t.dataset.form) openForm(t.dataset.form, t);
   else if (t.dataset.copy) copyData(t.dataset.copy, t);
   else if (t.dataset.full) showFull(t.dataset.full, t);

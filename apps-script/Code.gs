@@ -276,6 +276,8 @@ const HUB_ENTRY = {
   "Jawa Timur": "entry.647487476", "Bali-Nusra": "entry.209764301", "Kalimantan": "entry.2055388850",
   "Sulawesi": "entry.242581863", "Sumbagut": "entry.362049354", "Sumbagsel": "entry.2121938043"
 };
+const POSISI_LABEL = { "Rider": "Kurir Motor (roda 2)", "Driver": "Kurir Mobil (roda 4)" };
+const REGION_LABEL = { "Bali-Nusra": "Bali - Nusra" };
 const PREFILL_MAP = [
   {k:"email", id:"entry.1612394813"},
   {k:"sumber_lowongan", id:"entry.677665404"},
@@ -320,6 +322,8 @@ function handlePrefill(d) {
     v = String(v == null ? "" : v).trim();
     if (!v) return;
     if (m.type === "const") v = m.value;
+    if (m.k === "posisi") v = POSISI_LABEL[v] || v;
+    if (m.k === "region") v = REGION_LABEL[v] || v;
     if (m.type === "date") {
       const t = v.split("-");
       if (t.length === 3) q.push(m.id + "_year=" + parseInt(t[0], 10), m.id + "_month=" + parseInt(t[1], 10), m.id + "_day=" + parseInt(t[2], 10));
