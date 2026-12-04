@@ -610,7 +610,10 @@ function waMsg(r, d){
   return ["Halo *"+nm+"*,", "", "Terima kasih telah mendaftar sebagai *Kurir MyRobin – Project SPX Express.*", "", L, "*DATA PENDAFTARAN*", L, "",
     "*Nama:* "+nm, "*NIK:* "+v(d.ktp), "*Alamat:* "+v(d.alamat), "*No. WhatsApp:* "+v(r.wa), "", L, "*STATUS PENDAFTARAN*", "",
     "Data kamu telah kami kirimkan ke pihak *SPX Express*. Jika lolos seleksi, pihak SPX akan menghubungi kamu langsung untuk proses *onboarding*.", "",
-    "_Pastikan nomor WhatsApp kamu tetap aktif._", "", "Terima kasih.", "", "*MYROBIN | Recruitment Team*"].join("\n");
+    "_Pastikan nomor WhatsApp kamu tetap aktif._", "", L,
+    "Jika sudah melakukan proses onboarding harap merapat ke hub dan info ke shiftlead / hub lead bahwa sudah melakukan proses onboarding.", "",
+    "Jangan lupa untuk isi database Karyawan MyRobin untuk kebutuhan data internal dan penggajian", "", "- https://bit.ly/DataKaryawan-MYROBINSPX", "",
+    "_Terima kasih._", "", "*_MYROBIN | Recruitment Team_*"].join("\n");
 }
 async function openWA(id, btn){
   const r = DATA.find(x => String(x.id) === String(id)); if (!r) return;
