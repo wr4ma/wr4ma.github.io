@@ -82,8 +82,8 @@
     <div class="container">
       <div class="workspace-grid">
 
-        <!-- LEFT COLUMN: Dropzone + File Queue -->
-        <div class="left-col">
+        <!-- Upload Area -->
+        <section class="left-col upload-col">
           <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Unggah gambar">
             <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple />
             <div class="dropzone-icon">
@@ -103,28 +103,7 @@
             </div>
           </div>
 
-          <!-- Compact Queue Summary Bar -->
-          <div id="statsBar" class="queue-header-bar hidden">
-            <div class="queue-stats-group">
-              <span id="queueHeadingLabel" class="queue-title">Antrean</span>
-              <span class="stat-pill"><span id="statTotalLabel">Total</span>: <strong id="statTotal">0</strong></span>
-              <span class="stat-pill amber"><span id="statFlaggedLabel">Metadata</span>: <strong id="statFlagged">0</strong></span>
-              <span class="stat-pill emerald"><span id="statCleanedLabel">Bersih</span>: <strong id="statCleaned">0</strong></span>
-            </div>
-            <button id="clearQueueBtn" type="button" class="clear-queue-btn">Kosongkan</button>
-          </div>
-
-          <!-- Empty Queue Placeholder -->
-          <div id="emptyState" class="empty-state">
-            <p id="emptyStateTitle" class="empty-state-title">[ BELUM ADA FILE DALAM ANTREAN ]</p>
-            <p id="emptyStateDesc" class="empty-state-desc">
-              Pilih atau seret file gambar (JPG, PNG, WebP) untuk memulai inspeksi metadata &amp; pembersihan.
-            </p>
-          </div>
-
-          <!-- File List Container -->
-          <div id="fileList" class="file-list"></div>
-        </div>
+        </section>
 
         <!-- RIGHT COLUMN: Engine Configuration -->
         <aside class="right-col">
@@ -413,6 +392,32 @@
             </div>
           </div>
         </aside>
+
+
+        <!-- RESULTS: Queue and processed file list, below tool settings -->
+        <section class="left-col results-col" aria-label="Hasil pemrosesan">
+          <!-- Compact Queue Summary Bar -->
+          <div id="statsBar" class="queue-header-bar hidden">
+            <div class="queue-stats-group">
+              <span id="queueHeadingLabel" class="queue-title">Antrean</span>
+              <span class="stat-pill"><span id="statTotalLabel">Total</span>: <strong id="statTotal">0</strong></span>
+              <span class="stat-pill amber"><span id="statFlaggedLabel">Metadata</span>: <strong id="statFlagged">0</strong></span>
+              <span class="stat-pill emerald"><span id="statCleanedLabel">Bersih</span>: <strong id="statCleaned">0</strong></span>
+            </div>
+            <button id="clearQueueBtn" type="button" class="clear-queue-btn">Kosongkan</button>
+          </div>
+
+          <!-- Empty Queue Placeholder -->
+          <div id="emptyState" class="empty-state">
+            <p id="emptyStateTitle" class="empty-state-title">[ BELUM ADA FILE DALAM ANTREAN ]</p>
+            <p id="emptyStateDesc" class="empty-state-desc">
+              Pilih atau seret file gambar (JPG, PNG, WebP) untuk memulai inspeksi metadata &amp; pembersihan.
+            </p>
+          </div>
+
+          <!-- File List Container -->
+          <div id="fileList" class="file-list"></div>
+        </section>
 
       </div>
     </div>
