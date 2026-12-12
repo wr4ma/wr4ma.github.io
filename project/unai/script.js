@@ -1795,21 +1795,29 @@ if (typeof window.L === 'undefined') {
       // =========================================================================
       // 10. EVENT LISTENERS & INITIALIZATION
       // =========================================================================
+      // Header state uses a wide hysteresis band and rAF scheduling. The header's
+      // layout height is kept stable in CSS so changing state cannot move the
+      // scroll position and accidentally retrigger the opposite state.
       let isHeaderCompact = false;
+      let headerScrollFrame = 0;
       function syncCompactHeaderOnScroll() {
-        const y = window.scrollY || document.documentElement.scrollTop || 0;
-        const shouldCompact = isHeaderCompact ? y > 24 : y > 48;
-        if (shouldCompact !== isHeaderCompact) {
+        if (headerScrollFrame) return;
+        headerScrollFrame = window.requestAnimationFrame(() => {
+          headerScrollFrame = 0;
+          const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+          const shouldCompact = isHeaderCompact ? y > 36 : y > 88;
+          if (shouldCompact === isHeaderCompact) return;
           isHeaderCompact = shouldCompact;
           el.appHeader.classList.toggle('scrolled', shouldCompact);
           if (shouldCompact && !el.techInfoDrawer.classList.contains('hidden')) {
             el.techInfoDrawer.classList.add('hidden');
             el.techInfoToggleBtn.setAttribute('aria-expanded', 'false');
           }
-        }
+        });
       }
 
       window.addEventListener('scroll', syncCompactHeaderOnScroll, { passive: true });
+      window.addEventListener('resize', syncCompactHeaderOnScroll, { passive: true });
 
       el.langIdBtn.addEventListener('click', () => applyLanguageUI('id'));
       el.langEnBtn.addEventListener('click', () => applyLanguageUI('en'));
