@@ -1892,6 +1892,7 @@
                 <option value="iphone15">Apple iPhone 15 (Main 26mm f/1.6)</option>
                 <option value="iphone18pro">Apple iPhone 18 Pro (Fusion 24mm f/1.78)</option>
                 <option value="s26ultra">Samsung Galaxy S26 Ultra (Flagship 23mm f/1.4)</option>
+                <option value="raybanMetaRef">Ray-Ban Meta — EXIF reference (not official Instagram attribution)</option>
               </select>
 
               <div id="cameraPreviewCard" class="sub-drawer emerald hidden">
@@ -1906,6 +1907,9 @@
                 </label>
                 <p id="camPreviewNote" class="helper-note">
                   Output otomatis diekspor sebagai .jpg agar blok biner TIFF/EXIF APP1 terbaca valid di seluruh galeri dengan 0 jejak XMP/C2PA.
+                </p>
+                <p id="raybanMetaNotice" class="helper-note" style="border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);padding:8px;border-radius:8px;">
+                  Profil referensi ini hanya menulis metadata EXIF deskriptif. Nilai teknis generik bukan spesifikasi kamera terverifikasi dan tidak membuat tag perangkat resmi Instagram/Ray-Ban Meta.
                 </p>
               </div>
             </div>
@@ -2294,6 +2298,24 @@
           iso: 50,
           exposureTime: [1, 180],
           exposureDisplay: '1/180s',
+          colorSpace: 1,
+        },
+        // Reference-only profile. Generic exposure values are placeholders, not verified Ray-Ban Meta camera specifications.
+        raybanMetaRef: {
+          label: 'Ray-Ban Meta (EXIF reference only)',
+          make: 'Meta Platforms, Inc.',
+          model: 'Ray-Ban Meta (reference profile)',
+          software: 'User-supplied / unspecified',
+          lensMake: 'Unspecified',
+          lensModel: 'Integrated camera (technical specification not asserted)',
+          focalLength: [1, 1],
+          focalLengthDisplay: 'Unspecified',
+          focalLength35mm: 1,
+          fNumber: [1, 1],
+          fNumberDisplay: 'Unspecified',
+          iso: 100,
+          exposureTime: [1, 100],
+          exposureDisplay: 'Placeholder (1/100s)',
           colorSpace: 1,
         },
       };
@@ -3901,12 +3923,16 @@
         const prof = CAMERA_PROFILES[el.cameraProfile.value];
         if (!prof) {
           el.cameraPreviewCard.classList.add('hidden');
+          const raybanNotice = document.getElementById('raybanMetaNotice');
+          if (raybanNotice) raybanNotice.classList.add('hidden');
           el.exifModeBadge.textContent = 'OFF';
           el.exifModeBadge.className = 'state-badge';
           return;
         }
         el.exifModeBadge.textContent = 'ACTIVE';
         el.exifModeBadge.className = 'state-badge active-emerald';
+        const raybanNotice = document.getElementById('raybanMetaNotice');
+        if (raybanNotice) raybanNotice.classList.toggle('hidden', el.cameraProfile.value !== 'raybanMetaRef');
         el.camPreviewTitle.textContent = `${prof.make} ${prof.model} (${prof.software})`;
         const sampleTime = formatExifTimestamp(el.randomizeTimestamp.checked);
         el.camPreviewGrid.innerHTML = `
