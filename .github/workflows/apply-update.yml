@@ -1,4 +1,4 @@
- # Letakkan file ini di repo pada: .github/workflows/apply-update.yml
+# Letakkan file ini di repo pada: .github/workflows/apply-update.yml
 #
 # Cara pakai:
 #   1. Unggah (commit) update.zip ke root repo, di branch main.
@@ -51,7 +51,10 @@ jobs:
           unzip -q update.zip -d "$RUNNER_TEMP/upd"
           rm -rf "$RUNNER_TEMP/upd/__MACOSX"
           hcount=$(find "$RUNNER_TEMP/upd" -type f -name '*.html' | wc -l)
-          gcount=$(find "$RUNNER_TEMP/upd/apps-script" -maxdepth 1 -type f -name '*.gs' 2>/dev/null | wc -l)
+          gcount=0
+          if [ -d "$RUNNER_TEMP/upd/apps-script" ]; then
+            gcount=$(find "$RUNNER_TEMP/upd/apps-script" -maxdepth 1 -type f -name '*.gs' | wc -l)
+          fi
           if [ "$hcount" -eq 0 ] && [ "$gcount" -eq 0 ]; then
             echo "::error::update.zip tidak berisi file .html maupun apps-script/*.gs"
             exit 1
