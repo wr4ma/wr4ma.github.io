@@ -2027,6 +2027,128 @@ if (typeof window.L === 'undefined') {
         }
       });
 
+      // =========================================================================
+      //  AI PHOTO DETECTOR — local heuristic pixel forensics (not an AI classifier)
+      // =========================================================================
+      const cleanerTabBtn = document.getElementById('cleanerTabBtn');
+      const detectorTabBtn = document.getElementById('detectorTabBtn');
+      const cleanerPanel = document.getElementById('cleanerPanel');
+      const detectorPanel = document.getElementById('detectorPanel');
+      function activateToolTab(which) {
+        const detector = which === 'detector';
+        cleanerPanel.hidden = detector;
+        detectorPanel.hidden = !detector;
+        cleanerTabBtn.classList.toggle('active', !detector);
+        detectorTabBtn.classList.toggle('active', detector);
+        cleanerTabBtn.setAttribute('aria-selected', String(!detector));
+        detectorTabBtn.setAttribute('aria-selected', String(detector));
+      }
+      cleanerTabBtn.addEventListener('click', () => activateToolTab('cleaner'));
+      detectorTabBtn.addEventListener('click', () => activateToolTab('detector'));
+
+      const aiDropZone = document.getElementById('aiDropZone');
+      const aiFileInput = document.getElementById('aiFileInput');
+      const aiChooseBtn = document.getElementById('aiChooseBtn');
+      const aiResults = document.getElementById('aiResults');
+      const aiCanvas = document.getElementById('aiCanvas');
+      const aiCtx = aiCanvas.getContext('2d', { willReadFrequently: true });
+      const aiSignals = document.getElementById('aiSignals');
+      const aiRegions = document.getElementById('aiRegions');
+      let aiImageBitmap = null;
+      let aiScanData = null;
+      let aiView = 'heat';
+
+      aiChooseBtn.addEventListener('click', (event) => { event.stopPropagation(); aiFileInput.click(); });
+      aiDropZone.addEventListener('click', (event) => { if (event.target !== aiChooseBtn) aiFileInput.click(); });
+      aiDropZone.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); aiFileInput.click(); } });
+      ['dragenter','dragover'].forEach(type => aiDropZone.addEventListener(type, e => { e.preventDefault(); aiDropZone.classList.add('drag-over'); }));
+      ['dragleave','drop'].forEach(type => aiDropZone.addEventListener(type, e => { e.preventDefault(); aiDropZone.classList.remove('drag-over'); }));
+      aiDropZone.addEventListener('drop', e => { const f=e.dataTransfer.files && e.dataTransfer.files[0]; if(f) processAiPhoto(f); });
+      aiFileInput.addEventListener('change', () => { if(aiFileInput.files[0]) processAiPhoto(aiFileInput.files[0]); });
+      document.getElementById('aiResetBtn').addEventListener('click', () => {
+        aiResults.classList.add('hidden'); aiDropZone.classList.remove('hidden'); aiFileInput.value=''; aiScanData=null;
+      });
+      document.querySelectorAll('[data-ai-view]').forEach(btn => btn.addEventListener('click', () => {
+        aiView=btn.dataset.aiView; document.querySelectorAll('[data-ai-view]').forEach(b=>b.classList.toggle('active',b===btn));
+        if(aiScanData) renderAiCanvas();
+      }));
+
+      async function processAiPhoto(file) {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Format tidak didukung. Gunakan JPG, PNG, atau WebP.','warn'); return; }
+        try {
+          const source = await createImageBitmap(file);
+          aiImageBitmap = source;
+          const scale = Math.min(1, 1200 / Math.max(source.width, source.height));
+          const width = Math.max(1, Math.round(source.width * scale));
+          const height = Math.max(1, Math.round(source.height * scale));
+          aiCanvas.width=width; aiCanvas.height=height;
+          const work=document.createElement('canvas'); work.width=width; work.height=height;
+          const ctx=work.getContext('2d',{willReadFrequently:true}); ctx.drawImage(source,0,0,width,height);
+          const pixels=ctx.getImageData(0,0,width,height).data;
+          aiScanData=analyzeAiPixels(pixels,width,height);
+          aiScanData.preview=work;
+          document.getElementById('aiOverall').textContent=aiScanData.score+'/100';
+          document.getElementById('aiVerdict').textContent=aiScanData.verdict;
+          document.getElementById('aiMarked').textContent=aiScanData.marked+' blok';
+          document.getElementById('aiDimensions').textContent=source.width+' × '+source.height;
+          document.getElementById('aiFileName').textContent=file.name;
+          aiSignals.innerHTML=aiScanData.signals.map(x=>`<div class="ai-signal-row"><span>${x.label}</span><strong>${x.value}</strong></div>`).join('');
+          aiRegions.innerHTML=aiScanData.regions.length ? aiScanData.regions.map((r,i)=>`<div class="ai-region"><strong>#${i+1} · Skor anomali ${r.score.toFixed(0)}/100</strong><span>Area X:${r.x} Y:${r.y} · ${r.w}×${r.h} px · ${r.reason}</span></div>`).join('') : '<p class="ai-signal-row"><span>Tidak ada blok yang menonjol dibanding area lain pada foto ini.</span></p>';
+          aiDropZone.classList.add('hidden'); aiResults.classList.remove('hidden'); renderAiCanvas();
+        } catch(err) { console.error(err); showToast('Foto gagal dianalisis. Coba file gambar lain.','error'); }
+      }
+
+      function analyzeAiPixels(data,w,h) {
+        const tile=32, tiles=[];
+        for(let y0=0;y0<h;y0+=tile) for(let x0=0;x0<w;x0+=tile) {
+          const x1=Math.min(w,x0+tile),y1=Math.min(h,y0+tile); let n=0,sum=0,sum2=0,grad=0,resid=0,chroma=0,edge=0;
+          for(let y=y0;y<y1;y+=1) for(let x=x0;x<x1;x+=1) {
+            const i=(y*w+x)*4, r=data[i],g=data[i+1],b=data[i+2]; const lum=.2126*r+.7152*g+.0722*b;
+            sum+=lum; sum2+=lum*lum; chroma+=Math.max(r,g,b)-Math.min(r,g,b); n++;
+            if(x+1<x1){const j=i+4, l2=.2126*data[j]+.7152*data[j+1]+.0722*data[j+2];const d=Math.abs(lum-l2);grad+=d;resid+=Math.abs(d-9);if(d>32)edge++;}
+            if(y+1<y1){const j=i+w*4,l2=.2126*data[j]+.7152*data[j+1]+.0722*data[j+2];grad+=Math.abs(lum-l2);}
+          }
+          const mean=sum/n,variance=Math.max(0,sum2/n-mean*mean);
+          tiles.push({x:x0,y:y0,w:x1-x0,h:y1-y0,variance,texture:grad/(n*2),residual:resid/n,chroma:chroma/n,edge:edge/n});
+        }
+        const keys=['variance','texture','residual','chroma','edge'];
+        const stats={}; keys.forEach(k=>{const vals=tiles.map(t=>t[k]),mean=vals.reduce((a,b)=>a+b,0)/vals.length,sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length)||1;stats[k]={mean,sd};});
+        tiles.forEach(t=>{
+          const z=keys.map(k=>Math.abs((t[k]-stats[k].mean)/stats[k].sd));
+          // Relative tile outliers only; this is not a learned AI signature.
+          t.anomaly=Math.min(100,Math.max(0,(z[0]*.16+z[1]*.25+z[2]*.28+z[3]*.13+z[4]*.18)*13));
+          t.reason= t.residual>stats.residual.mean+stats.residual.sd ? 'residual/noise tidak lazim' : t.texture>stats.texture.mean+stats.texture.sd ? 'tekstur/tepi tidak seragam' : 'distribusi warna/kontras menyimpang';
+        });
+        const sorted=[...tiles].sort((a,b)=>b.anomaly-a.anomaly), threshold=Math.max(34,sorted[Math.min(sorted.length-1,Math.floor(sorted.length*.12))]?.anomaly||34);
+        const flagged=tiles.filter(t=>t.anomaly>=threshold && t.anomaly>=34);
+        const avg=tiles.reduce((a,t)=>a+t.anomaly,0)/Math.max(1,tiles.length);
+        const score=Math.round(Math.min(95,Math.max(3,avg*.72+flagged.length/Math.max(1,tiles.length)*100*.28)));
+        const regions=flagged.sort((a,b)=>b.anomaly-a.anomaly).slice(0,8).map(t=>({...t,score:t.anomaly}));
+        const pct=(v)=>Math.round(v*100)/100;
+        return {tiles,threshold,score,marked:flagged.length,regions,verdict:score>=60?'Anomali relatif tinggi':score>=35?'Perlu pemeriksaan lanjutan':'Anomali relatif rendah',signals:[
+          {label:'Variasi luminans (rata-rata)',value:pct(stats.variance.mean)},
+          {label:'Kekuatan tekstur / gradien',value:pct(stats.texture.mean)},
+          {label:'Residual lokal (indikasi noise)',value:pct(stats.residual.mean)},
+          {label:'Variasi chroma / warna',value:pct(stats.chroma.mean)},
+          {label:'Kepadatan tepi tajam',value:pct(stats.edge.mean*100)+'%'},
+          {label:'Ukuran blok pemeriksaan',value:tile+' × '+tile+' px'},
+          {label:'Blok di atas ambang relatif',value:flagged.length+' / '+tiles.length}
+        ]};
+      }
+
+      function renderAiCanvas() {
+        if(!aiScanData) return;
+        const ctx=aiCtx, base=aiScanData.preview; ctx.clearRect(0,0,aiCanvas.width,aiCanvas.height); ctx.drawImage(base,0,0);
+        if(aiView==='original') return;
+        aiScanData.tiles.forEach(t=>{
+          if(t.anomaly<aiScanData.threshold || t.anomaly<34) return;
+          const alpha=Math.min(.72,.18+t.anomaly/150);
+          ctx.fillStyle=t.anomaly>65?`rgba(239,68,68,${alpha})`:t.anomaly>45?`rgba(250,204,21,${alpha})`:`rgba(34,211,238,${alpha})`;
+          ctx.fillRect(t.x,t.y,t.w,t.h);
+          ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=.7;ctx.strokeRect(t.x+.5,t.y+.5,Math.max(0,t.w-1),Math.max(0,t.h-1));
+        });
+      }
+
       // Boot UI (All optional features OFF by default)
       el.dspToggle.checked = false;
       el.cameraProfile.value = 'none';

@@ -80,6 +80,11 @@
   <!-- Main Workspace -->
   <main class="main-workspace">
     <div class="container">
+      <nav class="primary-tabs" role="tablist" aria-label="Pilih tools">
+        <button class="primary-tab active" id="cleanerTabBtn" type="button" role="tab" aria-selected="true" aria-controls="cleanerPanel">META-STRIP <span>Metadata Cleaner</span></button>
+        <button class="primary-tab" id="detectorTabBtn" type="button" role="tab" aria-selected="false" aria-controls="detectorPanel">AI PHOTO DETECTOR <span>Pixel Forensics</span></button>
+      </nav>
+      <section id="cleanerPanel" class="tool-tab-panel active" role="tabpanel" aria-labelledby="cleanerTabBtn">
       <div class="workspace-grid">
 
         <!-- Upload Area -->
@@ -420,6 +425,36 @@
         </section>
 
       </div>
+      </section>
+      <section id="detectorPanel" class="tool-tab-panel detector-panel" role="tabpanel" aria-labelledby="detectorTabBtn" hidden>
+        <div class="detector-intro">
+          <div><div class="eyebrow">PIXEL-LEVEL FORENSIC SCAN</div><h2>AI Photo Detector</h2><p>Analisis pola tekstur, noise, tepi, dan konsistensi warna per blok piksel. Area anomali akan ditandai pada heatmap.</p></div>
+          <span class="local-badge"><span class="pulse-dot"></span> Analisis lokal di browser</span>
+        </div>
+        <div class="detector-upload" id="aiDropZone" tabindex="0" role="button" aria-label="Pilih foto untuk dianalisis">
+          <input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp" />
+          <div class="detector-upload-icon">⌁</div><strong>Pilih foto untuk diperiksa</strong><span>JPG, PNG, atau WebP • Satu foto per analisis</span>
+          <button type="button" class="btn-batch-primary" id="aiChooseBtn">Pilih Foto</button>
+        </div>
+        <div id="aiResults" class="ai-results hidden">
+          <div class="ai-summary-grid">
+            <article class="ai-metric"><span>Indikasi pola AI</span><strong id="aiOverall">—</strong><small id="aiVerdict">Belum dianalisis</small></article>
+            <article class="ai-metric"><span>Area ditandai</span><strong id="aiMarked">—</strong><small>Blok piksel anomali</small></article>
+            <article class="ai-metric"><span>Resolusi</span><strong id="aiDimensions">—</strong><small id="aiFileName">—</small></article>
+          </div>
+          <div class="ai-viewer-card">
+            <div class="ai-card-heading"><div><h3>Peta anomali piksel</h3><p>Merah = anomali lebih tinggi • Kuning = sedang • Transparan = rendah</p></div><div class="ai-view-toggle"><button type="button" class="active" data-ai-view="heat">Heatmap</button><button type="button" data-ai-view="original">Original</button></div></div>
+            <div class="ai-canvas-wrap"><canvas id="aiCanvas"></canvas></div>
+            <div class="ai-legend"><span><i class="legend-low"></i> Rendah</span><span><i class="legend-mid"></i> Sedang</span><span><i class="legend-high"></i> Tinggi</span></div>
+          </div>
+          <div class="ai-detail-grid">
+            <article class="ai-detail-card"><h3>Rincian pemeriksaan</h3><div id="aiSignals" class="ai-signals"></div></article>
+            <article class="ai-detail-card"><h3>Area paling mencurigakan</h3><div id="aiRegions" class="ai-regions"></div></article>
+          </div>
+          <div class="ai-disclaimer"><strong>Catatan interpretasi:</strong> skor ini merupakan heuristik forensik berbasis statistik piksel, bukan model AI classifier terlatih. Kompresi JPEG, resize, sharpening, filter, screenshot, dan foto asli yang sangat halus dapat menghasilkan anomali serupa. Heatmap menunjukkan area yang perlu diperiksa, bukan bukti bahwa piksel tersebut pasti dibuat AI.</div>
+          <button type="button" class="btn-batch-secondary" id="aiResetBtn">Analisis foto lain</button>
+        </div>
+      </section>
     </div>
   </main>
 
