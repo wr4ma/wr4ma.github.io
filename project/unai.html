@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>META-STRIP // AI Provenance & Metadata Cleaner</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet.js for Interactive GPS Pinpoint Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <!-- JSZip for Batch Download (with automatic fallback if offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#090d16',
+            panel: '#111827',
+            elevated: '#161f33',
+            borderline: '#1e293b',
+            cyber: '#06b6d4',
+            emeraldTech: '#10b981',
+            violetTech: '#8b5cf6',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom subtle grid background and scrollbars */
+    body {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(6, 182, 212, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.08), transparent 35%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Dark-mode tweaks for Leaflet map controls */
+    .leaflet-container {
+      background: #090d16;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .leaflet-control-attribution {
+      background: rgba(9, 13, 22, 0.8) !important;
+      color: #64748b !important;
+      font-size: 9px !important;
+    }
+    .leaflet-control-attribution a {
+      color: #38bdf8 !important;
+    }
+    .leaflet-bar a {
+      background-color: #111827 !important;
+      color: #e2e8f0 !important;
+      border-bottom: 1px solid #1e293b !important;
+    }
+    .leaflet-bar a:hover {
+      background-color: #1e293b !important;
+      color: #22d3ee !important;
+    }
+  </style>
+</head>
+<body class="text-slate-200 antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast / Message Box Container (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation / Developer Header -->
+  <header class="border-b border-slate-800/90 bg-[#090d16]/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-500/40 flex items-center justify-center shadow-lg shadow-cyan-950/30 shrink-0">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-mono font-bold text-base sm:text-lg tracking-tight text-white">
+              META-STRIP <span class="text-cyan-400">//</span> <span class="text-slate-300 font-semibold">AI Provenance Cleaner</span>
+            </h1>
+            <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+              v1.0-static
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Inspeksi biner &amp; penghapus metadata EXIF, XMP, IPTC, C2PA/JUMBF langsung di browser.
+          </p>
+        </div>
+      </div>
+
+      <!-- Security & Local Guarantee Badge -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>100% Client-Side • Zero Upload</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Technical Scope & Transparency Banner -->
+    <section class="rounded-2xl bg-[#111827]/90 border border-slate-800 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <div class="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <span class="font-semibold text-white">Cakupan Teknis:</span> Alat ini memindai dan menghapus seluruh blok metadata &amp; provenans digital (<span class="font-mono text-cyan-300">EXIF, XMP, IPTC, C2PA/JUMBF, PNG tEXt/iTXt/zTXt, WebP chunks</span>) serta menyusun ulang aliran piksel bersih.
+          <span class="text-slate-400">Catatan: Watermark tak kasatmata berbasis pola piksel (seperti SynthID atau klasifikasi statistik) tidak dapat dijamin hilang hanya dengan pembersihan metadata.</span>
+        </div>
+      </div>
+      <button
+        id="loadSampleBtn"
+        type="button"
+        class="shrink-0 w-full md:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/35 font-mono text-xs font-medium transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+        </svg>
+        <span>Uji Sampel Gambar AI-Tagged</span>
+      </button>
+    </section>
+
+    <!-- Top Control Grid: Dropzone + Engine Configuration -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Drag & Drop Upload Zone -->
+      <div class="lg:col-span-7">
+        <div
+          id="dropZone"
+          tabindex="0"
+          role="button"
+          aria-label="Unggah atau seret gambar ke sini"
+          class="h-full min-h-[230px] rounded-2xl border-2 border-dashed border-slate-700 hover:border-cyan-400/70 bg-[#111827]/75 hover:bg-[#161f33]/80 transition-all p-6 flex flex-col items-center justify-center text-center cursor-pointer group relative overflow-hidden"
+        >
+          <input
+            id="fileInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            class="hidden"
+          />
+
+          <div class="w-14 h-14 rounded-2xl bg-slate-800/90 group-hover:bg-cyan-500/15 border border-slate-700 group-hover:border-cyan-500/40 flex items-center justify-center mb-4 transition">
+            <svg class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+          </div>
+
+          <h2 class="text-base sm:text-lg font-semibold text-white">
+            Seret &amp; Lepas Gambar di Sini
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-md">
+            Atau klik untuk memilih file dari perangkat Anda. Mendukung pemrosesan batch multi-file sekaligus.
+          </p>
+
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-slate-400">
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">JPEG / JPG</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">PNG</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">WebP</span>
+            <span class="px-2.5 py-1 rounded-md bg-cyan-950/50 border border-cyan-800/50 text-cyan-300">Offline RAM Processing</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cleaning Engine Settings -->
+      <div class="lg:col-span-5 rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="font-mono text-xs uppercase tracking-wider text-cyan-400 font-semibold">
+              // Konfigurasi Engine Pembersih
+            </span>
+            <span class="font-mono text-[11px] text-slate-400">STRIP-CORE</span>
+          </div>
+
+          <!-- Cleaning Mode Selection -->
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-slate-300">Mode Penghapusan Metadata</label>
+            <div class="grid grid-cols-1 gap-2">
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-[#161f33] border border-cyan-500/40 cursor-pointer transition" id="modeReencodeCard">
+                <input type="radio" name="cleanMode" value="reencode" checked class="mt-1 accent-cyan-400" />
+                <div>
+                  <div class="text-xs font-semibold text-white flex items-center gap-2">
+                    <span>Pixel Re-Encode + Full Strip</span>
+                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Rekomendasi</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    Merender ulang piksel murni via Canvas API sehingga seluruh blok C2PA, JUMBF, XMP, dan trailing bytes musnah total.
+                  </p>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-[#0d1322] border border-slate-800 hover:border-slate-700 cursor-pointer transition" id="modeBinaryCard">
+                <input type="radio" name="cleanMode" value="binary" class="mt-1 accent-cyan-400" />
+                <div>
+                  <div class="text-xs font-semibold text-white">
+                    Lossless Binary Chunk Strip
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    Memotong segmen metadata langsung pada level byte (PNG/JPEG/WebP) tanpa mengompresi ulang piksel asli.
+                  </p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Output Format & Quality (Active in Re-encode mode) -->
+          <div id="reencodeOptions" class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="outputFormat" class="block text-[11px] font-mono text-slate-400 mb-1">Format Output</label>
+              <select id="outputFormat" class="w-full rounded-xl bg-[#090d16] border border-slate-700 text-slate-200 text-xs px-3 py-2 focus:outline-none focus:border-cyan-400">
+                <option value="original">Sesuai Asli (Original)</option>
+                <option value="image/png">PNG (Lossless)</option>
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/webp">WebP</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+                <label for="qualitySlider">Kualitas</label>
+                <span id="qualityValue" class="text-cyan-300 font-semibold">95%</span>
+              </div>
+              <input id="qualitySlider" type="range" min="70" max="100" value="95" class="w-full accent-cyan-400 mt-2 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Camera EXIF Metadata Injection -->
+          <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="cameraProfile" class="font-mono text-[11px] uppercase tracking-wider text-emerald-400 font-semibold flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                </svg>
+                <span>Camera EXIF Injection</span>
+              </label>
+              <span id="exifModeBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                OFF
+              </span>
+            </div>
+
+            <select id="cameraProfile" class="w-full rounded-xl bg-[#090d16] border border-slate-700 text-slate-200 text-xs px-3 py-2 focus:outline-none focus:border-emerald-400">
+              <option value="none">None (Clean Strip Only — No EXIF)</option>
+              <option value="iphone13">Apple iPhone 13 (Dual Wide 26mm f/1.6)</option>
+              <option value="iphone14">Apple iPhone 14 (Dual Wide 26mm f/1.5)</option>
+              <option value="iphone15">Apple iPhone 15 (Main 26mm f/1.6)</option>
+              <option value="iphone18pro">Apple iPhone 18 Pro (Fusion 24mm f/1.78)</option>
+              <option value="s26ultra">Samsung Galaxy S26 Ultra (Flagship 23mm f/1.4)</option>
+            </select>
+
+            <!-- Live EXIF Profile Spec Preview Card -->
+            <div id="cameraPreviewCard" class="hidden rounded-xl bg-[#090d16]/90 border border-emerald-500/30 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="camPreviewTitle" class="font-mono text-[11px] font-semibold text-emerald-300 truncate"></span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                  JPEG + APP1 EXIF
+                </span>
+              </div>
+
+              <div id="camPreviewGrid" class="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[10px] text-slate-300"></div>
+
+              <div class="pt-2 border-t border-slate-800/90 flex items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+                  <input id="randomizeTimestamp" type="checkbox" checked class="accent-emerald-400 rounded cursor-pointer" />
+                  <span>Acak timestamp realistis (1–7 hari terakhir)</span>
+                </label>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-snug">
+                Output otomatis diekspor sebagai <span class="font-mono text-emerald-300">.jpg</span> agar blok biner <span class="font-mono text-cyan-300">TIFF/EXIF APP1</span> terbaca valid di seluruh galeri &amp; pembaca EXIF, dengan 0 jejak XMP/C2PA.
+              </p>
+            </div>
+          </div>
+
+          <!-- GPS Location Pinpoint & Geotag EXIF SubIFD Injector -->
+          <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="gpsToggle" class="font-mono text-[11px] uppercase tracking-wider text-sky-400 font-semibold flex items-center gap-1.5 cursor-pointer select-none">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                </svg>
+                <span>GPS Geotag Pinpoint (iOS / Android Gallery)</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <span id="gpsModeBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                  OFF
+                </span>
+                <input id="gpsToggle" type="checkbox" class="accent-sky-400 w-4 h-4 rounded cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Interactive GPS Pinpoint Drawer -->
+            <div id="gpsPanel" class="hidden rounded-xl bg-[#090d16]/90 border border-sky-500/30 p-3 space-y-3">
+              <!-- Quick Location Presets & Current GPS Button -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-gps-preset="bandung" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700 font-mono text-[10px] transition cursor-pointer">
+                  Bandung
+                </button>
+                <button type="button" data-gps-preset="jakarta" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700 font-mono text-[10px] transition cursor-pointer">
+                  Jakarta
+                </button>
+                <button type="button" data-gps-preset="bali" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700 font-mono text-[10px] transition cursor-pointer">
+                  Bali
+                </button>
+                <button type="button" data-gps-preset="singapore" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700 font-mono text-[10px] transition cursor-pointer">
+                  Singapore
+                </button>
+                <button type="button" data-gps-preset="tokyo" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700 font-mono text-[10px] transition cursor-pointer">
+                  Tokyo
+                </button>
+                <button id="gpsCurrentLocBtn" type="button" class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-mono text-[10px] transition cursor-pointer">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                  </svg>
+                  <span>Lokasi Saya</span>
+                </button>
+              </div>
+
+              <!-- Address / Place Search Box -->
+              <div class="flex gap-1.5">
+                <input
+                  id="gpsSearchInput"
+                  type="text"
+                  placeholder="Cari nama tempat / kota (mis. Braga Bandung, Shibuya)..."
+                  class="flex-1 rounded-lg bg-[#111827] border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 focus:outline-none focus:border-sky-400"
+                />
+                <button
+                  id="gpsSearchBtn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-mono text-[11px] font-medium transition cursor-pointer shrink-0"
+                >
+                  Cari
+                </button>
+              </div>
+
+              <!-- Interactive Leaflet Map Container -->
+              <div class="relative rounded-xl overflow-hidden border border-slate-700/90">
+                <div id="gpsMap" class="w-full h-48 z-10"></div>
+                <div id="gpsMapOfflineNotice" class="hidden p-4 text-center font-mono text-[11px] text-slate-400 bg-slate-900">
+                  Peta interaktif tidak dapat dimuat (mode offline). Gunakan input koordinat manual di bawah.
+                </div>
+              </div>
+
+              <!-- Numeric Lat / Lng / Altitude Inputs -->
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="gpsLatInput" class="block font-mono text-[10px] text-slate-400 mb-0.5">Latitude</label>
+                  <input id="gpsLatInput" type="number" step="0.000001" min="-90" max="90" value="-6.917464" class="w-full rounded-lg bg-[#111827] border border-slate-700 text-slate-200 font-mono text-[11px] px-2 py-1.5 focus:outline-none focus:border-sky-400" />
+                </div>
+                <div>
+                  <label for="gpsLngInput" class="block font-mono text-[10px] text-slate-400 mb-0.5">Longitude</label>
+                  <input id="gpsLngInput" type="number" step="0.000001" min="-180" max="180" value="107.619123" class="w-full rounded-lg bg-[#111827] border border-slate-700 text-slate-200 font-mono text-[11px] px-2 py-1.5 focus:outline-none focus:border-sky-400" />
+                </div>
+                <div>
+                  <label for="gpsAltInput" class="block font-mono text-[10px] text-slate-400 mb-0.5">Altitude (m)</label>
+                  <input id="gpsAltInput" type="number" step="1" min="-500" max="9000" value="768" class="w-full rounded-lg bg-[#111827] border border-slate-700 text-slate-200 font-mono text-[11px] px-2 py-1.5 focus:outline-none focus:border-sky-400" />
+                </div>
+              </div>
+
+              <!-- Formatted EXIF DMS Preview -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800/90 font-mono text-[10px]">
+                <span class="text-slate-400">EXIF GPS IFD (0x8825):</span>
+                <span id="gpsDmsPreview" class="text-sky-300 font-semibold">6°55'2.87"S, 107°37'8.84"E • 768m</span>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-snug">
+                Klik atau geser pin di peta untuk menentukan titik lokasi. Menyuntikkan blok biner <span class="font-mono text-sky-300">GPS SubIFD (0x8825)</span> agar terbaca otomatis di Apple Photos (iPhone) &amp; Android Gallery.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch Action Buttons -->
+        <div class="pt-2 border-t border-slate-800 flex flex-col sm:flex-row gap-2.5">
+          <button
+            id="cleanAllBtn"
+            type="button"
+            disabled
+            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-semibold text-xs transition cursor-pointer disabled:cursor-not-allowed shadow-lg shadow-cyan-500/10"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Clean &amp; Verify Semua</span>
+          </button>
+
+          <button
+            id="downloadAllBtn"
+            type="button"
+            disabled
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:bg-slate-900 disabled:text-slate-600 text-emerald-300 border border-emerald-500/35 disabled:border-slate-800 font-mono text-xs font-medium transition cursor-pointer disabled:cursor-not-allowed"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Unduh Semua</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Telemetry Summary Strip -->
+    <section id="statsBar" class="hidden grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl bg-[#111827] border border-slate-800 p-3.5">
+        <div class="font-mono text-[11px] text-slate-400">TOTAL ANTREAN</div>
+        <div id="statTotal" class="font-mono text-xl font-bold text-white mt-0.5">0</div>
+      </div>
+      <div class="rounded-xl bg-[#111827] border border-slate-800 p-3.5">
+        <div class="font-mono text-[11px] text-slate-400">TERDETEKSI AI / METADATA</div>
+        <div id="statFlagged" class="font-mono text-xl font-bold text-amber-400 mt-0.5">0</div>
+      </div>
+      <div class="rounded-xl bg-[#111827] border border-slate-800 p-3.5">
+        <div class="font-mono text-[11px] text-slate-400">TERVERIFIKASI BERSIH</div>
+        <div id="statCleaned" class="font-mono text-xl font-bold text-emerald-400 mt-0.5">0</div>
+      </div>
+      <div class="rounded-xl bg-[#111827] border border-slate-800 p-3.5 flex items-center justify-between">
+        <div>
+          <div class="font-mono text-[11px] text-slate-400">AKSI</div>
+          <button id="clearQueueBtn" type="button" class="mt-1 font-mono text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer">
+            Kosongkan Daftar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- File Inspection & Processing Queue -->
+    <section id="queueSection" class="space-y-4">
+      <div id="emptyState" class="rounded-2xl bg-[#111827]/50 border border-slate-800/80 p-10 text-center">
+        <p class="font-mono text-xs text-slate-400">
+          [ BELUM ADA FILE DALAM ANTREAN ]
+        </p>
+        <p class="text-xs text-slate-500 mt-1">
+          Unggah gambar Anda atau klik tombol <span class="text-violet-400">"Uji Sampel Gambar AI-Tagged"</span> di atas untuk melihat cara kerja deteksi C2PA &amp; metadata.
+        </p>
+      </div>
+
+      <div id="fileList" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-[#090d16] py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-mono">
+      <div>
+        META-STRIP // Client-Side Image Provenance &amp; Metadata Sanitizer
+      </div>
+      <div>
+        Hosted on GitHub Pages • Zero Server Telemetry
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core Binary Inspector, Stripper, Sample Generator & UI Logic -->
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. STATE, CAMERA PROFILES & DOM REFERENCES
+      // =========================================================================
+      const CAMERA_PROFILES = {
+        iphone13: {
+          label: 'Apple iPhone 13',
+          make: 'Apple',
+          model: 'iPhone 13',
+          software: '17.5.1',
+          lensMake: 'Apple',
+          lensModel: 'iPhone 13 back dual wide camera 5.1mm f/1.6',
+          focalLength: [510, 100],
+          focalLengthDisplay: '5.1 mm (26mm eq)',
+          focalLength35mm: 26,
+          fNumber: [16, 10],
+          fNumberDisplay: 'f/1.6',
+          iso: 64,
+          exposureTime: [1, 120],
+          exposureDisplay: '1/120s',
+          colorSpace: 1,
+          colorSpaceDisplay: 'sRGB',
+        },
+        iphone14: {
+          label: 'Apple iPhone 14',
+          make: 'Apple',
+          model: 'iPhone 14',
+          software: '17.6.1',
+          lensMake: 'Apple',
+          lensModel: 'iPhone 14 back dual wide camera 5.7mm f/1.5',
+          focalLength: [570, 100],
+          focalLengthDisplay: '5.7 mm (26mm eq)',
+          focalLength35mm: 26,
+          fNumber: [15, 10],
+          fNumberDisplay: 'f/1.5',
+          iso: 50,
+          exposureTime: [1, 160],
+          exposureDisplay: '1/160s',
+          colorSpace: 1,
+          colorSpaceDisplay: 'sRGB',
+        },
+        iphone15: {
+          label: 'Apple iPhone 15',
+          make: 'Apple',
+          model: 'iPhone 15',
+          software: '18.2',
+          lensMake: 'Apple',
+          lensModel: 'iPhone 15 back dual wide camera 5.96mm f/1.6',
+          focalLength: [596, 100],
+          focalLengthDisplay: '5.96 mm (26mm eq)',
+          focalLength35mm: 26,
+          fNumber: [16, 10],
+          fNumberDisplay: 'f/1.6',
+          iso: 50,
+          exposureTime: [1, 200],
+          exposureDisplay: '1/200s',
+          colorSpace: 1,
+          colorSpaceDisplay: 'Display P3 / sRGB',
+        },
+        iphone18pro: {
+          label: 'Apple iPhone 18 Pro',
+          make: 'Apple',
+          model: 'iPhone 18 Pro',
+          software: '20.1',
+          lensMake: 'Apple',
+          lensModel: 'iPhone 18 Pro back triple camera 6.765mm f/1.78',
+          focalLength: [6765, 1000],
+          focalLengthDisplay: '6.77 mm (24mm eq)',
+          focalLength35mm: 24,
+          fNumber: [178, 100],
+          fNumberDisplay: 'f/1.78',
+          iso: 40,
+          exposureTime: [1, 250],
+          exposureDisplay: '1/250s',
+          colorSpace: 1,
+          colorSpaceDisplay: 'sRGB',
+        },
+        s26ultra: {
+          label: 'Samsung Galaxy S26 Ultra (Flagship)',
+          make: 'samsung',
+          model: 'SM-S948B',
+          software: 'S948BXXU1AZB2',
+          lensMake: 'samsung',
+          lensModel: 'Samsung Galaxy S26 Ultra Rear Wide Camera 6.3mm f/1.4',
+          focalLength: [630, 100],
+          focalLengthDisplay: '6.3 mm (23mm eq)',
+          focalLength35mm: 23,
+          fNumber: [14, 10],
+          fNumberDisplay: 'f/1.4',
+          iso: 50,
+          exposureTime: [1, 180],
+          exposureDisplay: '1/180s',
+          colorSpace: 1,
+          colorSpaceDisplay: 'sRGB',
+        },
+      };
+
+      const GPS_PRESETS = {
+        bandung: { label: 'Bandung, Jawa Barat', lat: -6.917464, lng: 107.619123, alt: 768 },
+        jakarta: { label: 'Jakarta Pusat', lat: -6.175392, lng: 106.827153, alt: 8 },
+        bali: { label: 'Ubud, Bali', lat: -8.506854, lng: 115.262478, alt: 215 },
+        singapore: { label: 'Marina Bay, Singapore', lat: 1.283862, lng: 103.859108, alt: 12 },
+        tokyo: { label: 'Shibuya, Tokyo', lat: 35.659482, lng: 139.700561, alt: 35 },
+      };
+
+      const state = {
+        items: [], // { id, file, name, type, originalSize, previewUrl, inspection, status, cleanBlob, cleanSize, cleanVerification, cleanFormat, injectedMeta, injectedGps }
+        gps: {
+          enabled: false,
+          lat: -6.917464,
+          lng: 107.619123,
+          alt: 768,
+          locationLabel: 'Bandung, Jawa Barat',
+          map: null,
+          marker: null,
+        },
+      };
+
+      const el = {
+        dropZone: document.getElementById('dropZone'),
+        fileInput: document.getElementById('fileInput'),
+        loadSampleBtn: document.getElementById('loadSampleBtn'),
+        cleanAllBtn: document.getElementById('cleanAllBtn'),
+        downloadAllBtn: document.getElementById('downloadAllBtn'),
+        clearQueueBtn: document.getElementById('clearQueueBtn'),
+        outputFormat: document.getElementById('outputFormat'),
+        qualitySlider: document.getElementById('qualitySlider'),
+        qualityValue: document.getElementById('qualityValue'),
+        reencodeOptions: document.getElementById('reencodeOptions'),
+        modeReencodeCard: document.getElementById('modeReencodeCard'),
+        modeBinaryCard: document.getElementById('modeBinaryCard'),
+        cameraProfile: document.getElementById('cameraProfile'),
+        exifModeBadge: document.getElementById('exifModeBadge'),
+        cameraPreviewCard: document.getElementById('cameraPreviewCard'),
+        camPreviewTitle: document.getElementById('camPreviewTitle'),
+        camPreviewGrid: document.getElementById('camPreviewGrid'),
+        randomizeTimestamp: document.getElementById('randomizeTimestamp'),
+        gpsToggle: document.getElementById('gpsToggle'),
+        gpsModeBadge: document.getElementById('gpsModeBadge'),
+        gpsPanel: document.getElementById('gpsPanel'),
+        gpsCurrentLocBtn: document.getElementById('gpsCurrentLocBtn'),
+        gpsSearchInput: document.getElementById('gpsSearchInput'),
+        gpsSearchBtn: document.getElementById('gpsSearchBtn'),
+        gpsMap: document.getElementById('gpsMap'),
+        gpsMapOfflineNotice: document.getElementById('gpsMapOfflineNotice'),
+        gpsLatInput: document.getElementById('gpsLatInput'),
+        gpsLngInput: document.getElementById('gpsLngInput'),
+        gpsAltInput: document.getElementById('gpsAltInput'),
+        gpsDmsPreview: document.getElementById('gpsDmsPreview'),
+        statsBar: document.getElementById('statsBar'),
+        statTotal: document.getElementById('statTotal'),
+        statFlagged: document.getElementById('statFlagged'),
+        statCleaned: document.getElementById('statCleaned'),
+        emptyState: document.getElementById('emptyState'),
+        fileList: document.getElementById('fileList'),
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      // =========================================================================
+      // 2. UTILITY FUNCTIONS
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-900 border-cyan-500/40 text-cyan-200',
+          success: 'bg-slate-900 border-emerald-500/40 text-emerald-200',
+          warn: 'bg-slate-900 border-amber-500/40 text-amber-200',
+          error: 'bg-slate-900 border-rose-500/40 text-rose-200',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl font-mono text-xs transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function decodeAscii(bytes, maxLen = 280) {
+        const slice = bytes.slice(0, maxLen);
+        let out = '';
+        for (let i = 0; i < slice.length; i++) {
+          const b = slice[i];
+          if (b >= 32 && b <= 126) {
+            out += String.fromCharCode(b);
+          } else if (b === 10 || b === 13 || b === 9) {
+            out += ' ';
+          } else {
+            out += '.';
+          }
+        }
+        return out.replace(/\s+/g, ' ').trim();
+      }
+
+      // AI Provenance Keyword Heuristic Detector
+      const AI_KEYWORDS = [
+        'c2pa',
+        'jumbf',
+        'jumb',
+        'trainedalgorithmicmedia',
+        'digitalSourceType',
+        'digitalsourcetype',
+        'adobe:ns:meta',
+        'xmp',
+        'midjourney',
+        'dall-e',
+        'dall·e',
+        'stable diffusion',
+        'comfyui',
+        'automatic1111',
+        'parameters',
+        'negative prompt',
+        'firefly',
+        'imagen',
+        'synthid',
+        'ai generated',
+        'artificial intelligence',
+        'generative',
+      ];
+
+      function detectAiSignals(text) {
+        const lower = text.toLowerCase();
+        return AI_KEYWORDS.filter((kw) => lower.includes(kw));
+      }
+
+      // =========================================================================
+      // 3. DEEP BINARY & METADATA INSPECTOR (JPEG, PNG, WEBP)
+      // =========================================================================
+      function parseExifApp1Summary(payload) {
+        try {
+          if (payload.length < 14) return null;
+          // Check "Exif\0\0"
+          if (
+            payload[0] !== 0x45 ||
+            payload[1] !== 0x78 ||
+            payload[2] !== 0x69 ||
+            payload[3] !== 0x66 ||
+            payload[4] !== 0x00 ||
+            payload[5] !== 0x00
+          ) {
+            return null;
+          }
+          const tiffStart = 6;
+          const endian = String.fromCharCode(payload[tiffStart], payload[tiffStart + 1]);
+          const littleEndian = endian === 'II';
+          if (!littleEndian && endian !== 'MM') return null;
+
+          const dv = new DataView(payload.buffer, payload.byteOffset + tiffStart, payload.byteLength - tiffStart);
+          if (dv.getUint16(2, littleEndian) !== 42) return null;
+
+          const ifd0Offset = dv.getUint32(4, littleEndian);
+          const tags = {};
+
+          const readAscii = (offset, count) => {
+            let s = '';
+            for (let i = 0; i < count - 1 && offset + i < dv.byteLength; i++) {
+              const ch = dv.getUint8(offset + i);
+              if (ch === 0) break;
+              s += String.fromCharCode(ch);
+            }
+            return s.trim();
+          };
+
+          const parseIfd = (offset) => {
+            if (!offset || offset + 2 > dv.byteLength) return;
+            const count = dv.getUint16(offset, littleEndian);
+            for (let i = 0; i < count; i++) {
+              const entryOffset = offset + 2 + i * 12;
+              if (entryOffset + 12 > dv.byteLength) break;
+              const tag = dv.getUint16(entryOffset, littleEndian);
+              const type = dv.getUint16(entryOffset + 2, littleEndian);
+              const numValues = dv.getUint32(entryOffset + 4, littleEndian);
+              const valOffsetField = entryOffset + 8;
+
+              if (tag === 0x8769) {
+                const subIfd = dv.getUint32(valOffsetField, littleEndian);
+                parseIfd(subIfd);
+                continue;
+              }
+              if (tag === 0x8825) {
+                const gpsIfd = dv.getUint32(valOffsetField, littleEndian);
+                parseGpsIfd(gpsIfd);
+                continue;
+              }
+
+              if (type === 2) {
+                // ASCII
+                const dataOff = numValues <= 4 ? valOffsetField : dv.getUint32(valOffsetField, littleEndian);
+                const strVal = readAscii(dataOff, numValues);
+                if (tag === 0x010f) tags.Make = strVal;
+                if (tag === 0x0110) tags.Model = strVal;
+                if (tag === 0x0131) tags.Software = strVal;
+                if (tag === 0x9003) tags.DateTimeOriginal = strVal;
+                if (tag === 0xa434) tags.LensModel = strVal;
+              } else if (type === 3) {
+                // SHORT
+                const v = dv.getUint16(valOffsetField, littleEndian);
+                if (tag === 0x8827) tags.ISO = v;
+                if (tag === 0xa405) tags.FocalLength35mm = v;
+              } else if (type === 5) {
+                // RATIONAL
+                const dataOff = dv.getUint32(valOffsetField, littleEndian);
+                if (dataOff + 8 <= dv.byteLength) {
+                  const num = dv.getUint32(dataOff, littleEndian);
+                  const den = dv.getUint32(dataOff + 4, littleEndian) || 1;
+                  if (tag === 0x829a) tags.ExposureTime = num === 1 ? `1/${den}s` : `${(num / den).toFixed(3)}s`;
+                  if (tag === 0x829d) tags.FNumber = `f/${+(num / den).toFixed(2)}`;
+                  if (tag === 0x920a) tags.FocalLength = `${+(num / den).toFixed(2)}mm`;
+                }
+              }
+            }
+          };
+
+          const parseGpsIfd = (offset) => {
+            if (!offset || offset + 2 > dv.byteLength) return;
+            const count = dv.getUint16(offset, littleEndian);
+            let latRef = 'N';
+            let lngRef = 'E';
+            let latDeg = null;
+            let lngDeg = null;
+            let altRef = 0;
+            let altVal = null;
+
+            const readRational = (off) => {
+              if (off + 8 > dv.byteLength) return 0;
+              const n = dv.getUint32(off, littleEndian);
+              const d = dv.getUint32(off + 4, littleEndian) || 1;
+              return n / d;
+            };
+
+            for (let i = 0; i < count; i++) {
+              const entryOffset = offset + 2 + i * 12;
+              if (entryOffset + 12 > dv.byteLength) break;
+              const tag = dv.getUint16(entryOffset, littleEndian);
+              const type = dv.getUint16(entryOffset + 2, littleEndian);
+              const numValues = dv.getUint32(entryOffset + 4, littleEndian);
+              const valOffsetField = entryOffset + 8;
+
+              if (tag === 0x0001 && type === 2) {
+                latRef = String.fromCharCode(dv.getUint8(valOffsetField)) || 'N';
+              } else if (tag === 0x0003 && type === 2) {
+                lngRef = String.fromCharCode(dv.getUint8(valOffsetField)) || 'E';
+              } else if (tag === 0x0005 && type === 1) {
+                altRef = dv.getUint8(valOffsetField);
+              } else if ((tag === 0x0002 || tag === 0x0004) && type === 5 && numValues === 3) {
+                const dataOff = dv.getUint32(valOffsetField, littleEndian);
+                const d = readRational(dataOff);
+                const m = readRational(dataOff + 8);
+                const s = readRational(dataOff + 16);
+                const decimal = d + m / 60 + s / 3600;
+                if (tag === 0x0002) latDeg = decimal;
+                if (tag === 0x0004) lngDeg = decimal;
+              } else if (tag === 0x0006 && type === 5) {
+                const dataOff = dv.getUint32(valOffsetField, littleEndian);
+                altVal = readRational(dataOff);
+              }
+            }
+
+            if (latDeg !== null && lngDeg !== null) {
+              const signedLat = (latRef === 'S' ? -1 : 1) * latDeg;
+              const signedLng = (lngRef === 'W' ? -1 : 1) * lngDeg;
+              tags.GPSLatitude = `${signedLat.toFixed(6)} (${latRef})`;
+              tags.GPSLongitude = `${signedLng.toFixed(6)} (${lngRef})`;
+              if (altVal !== null) {
+                const signedAlt = (altRef === 1 ? -1 : 1) * altVal;
+                tags.GPSAltitude = `${Math.round(signedAlt)}m`;
+              }
+            }
+          };
+
+          parseIfd(ifd0Offset);
+          return Object.keys(tags).length > 0 ? tags : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function inspectImageBuffer(buffer, mimeType) {
+        const bytes = new Uint8Array(buffer);
+        const view = new DataView(buffer);
+        const findings = [];
+        let hasAiProvenance = false;
+        let parsedCameraExif = null;
+
+        // Helper to push finding & evaluate AI markers
+        const addFinding = (marker, category, size, rawBytes, isExplicitAi = false, customSnippet = null) => {
+          const snippet = customSnippet || decodeAscii(rawBytes, 320);
+          const matchedKeywords = detectAiSignals(snippet);
+          const aiFlag = isExplicitAi || matchedKeywords.length > 0;
+          if (aiFlag) hasAiProvenance = true;
+
+          findings.push({
+            marker,
+            category,
+            size,
+            snippet: snippet || '(Binary payload)',
+            aiFlag,
+            matchedKeywords,
+          });
+        };
+
+        // --- A. PNG SIGNATURE: 89 50 4E 47 0D 0A 1A 0A ---
+        if (
+          bytes.length > 8 &&
+          bytes[0] === 0x89 &&
+          bytes[1] === 0x50 &&
+          bytes[2] === 0x4e &&
+          bytes[3] === 0x47
+        ) {
+          let offset = 8;
+          while (offset + 12 <= bytes.length) {
+            const length = view.getUint32(offset, false);
+            const type = String.fromCharCode(
+              bytes[offset + 4],
+              bytes[offset + 5],
+              bytes[offset + 6],
+              bytes[offset + 7]
+            );
+            const dataStart = offset + 8;
+            const dataEnd = Math.min(dataStart + length, bytes.length);
+            const chunkData = bytes.slice(dataStart, dataEnd);
+
+            const metaChunks = ['tEXt', 'iTXt', 'zTXt', 'eXIf', 'caBX', 'jumb', 'JUMB', 'tIME'];
+            if (metaChunks.includes(type)) {
+              const isAiChunk = type === 'caBX' || type.toLowerCase() === 'jumb';
+              let category = 'PNG Metadata Chunk';
+              if (type === 'eXIf') category = 'EXIF Profile';
+              if (isAiChunk) category = 'C2PA / JUMBF Provenance Box';
+              if (type === 'tEXt' || type === 'iTXt' || type === 'zTXt') category = 'Text / XMP / Prompt Chunk';
+
+              addFinding(`PNG:${type}`, category, length, chunkData, isAiChunk);
+            }
+
+            if (type === 'IEND') {
+              // Check for trailing data appended after IEND
+              const afterIend = offset + 12 + length;
+              if (afterIend < bytes.length) {
+                const trailing = bytes.slice(afterIend);
+                addFinding('PNG:TRAILING', 'Hidden Trailing Bytes After IEND', trailing.length, trailing, true);
+              }
+              break;
+            }
+            offset += 12 + length;
+          }
+        }
+
+        // --- B. JPEG SIGNATURE: FF D8 ---
+        else if (bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+          let offset = 2;
+          while (offset + 4 <= bytes.length) {
+            if (bytes[offset] !== 0xff) {
+              offset++;
+              continue;
+            }
+            const marker = bytes[offset + 1];
+            // SOS (Start of Scan - FF DA) or EOI (FF D9)
+            if (marker === 0xda || marker === 0xd9) {
+              break;
+            }
+            // Standalone markers without length
+            if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+              offset += 2;
+              continue;
+            }
+
+            const segLength = view.getUint16(offset + 2, false);
+            const segEnd = Math.min(offset + 2 + segLength, bytes.length);
+            const payload = bytes.slice(offset + 4, segEnd);
+
+            // APP1 (0xE1) -> EXIF or XMP
+            if (marker === 0xe1) {
+              const header = decodeAscii(payload, 35);
+              if (header.startsWith('Exif')) {
+                const parsed = parseExifApp1Summary(payload);
+                if (parsed) parsedCameraExif = parsed;
+                const readableExif = parsed
+                  ? Object.entries(parsed)
+                      .map(([k, v]) => `${k}: ${v}`)
+                      .join(' | ')
+                  : null;
+                addFinding('JPEG:APP1 (Exif)', 'EXIF Camera/Software Metadata', segLength, payload, false, readableExif);
+              } else if (header.includes('ns.adobe.com/xap')) {
+                addFinding('JPEG:APP1 (XMP)', 'Adobe XMP / AI Provenance XML', segLength, payload, false);
+              } else {
+                addFinding('JPEG:APP1', 'Application Segment 1', segLength, payload, false);
+              }
+            }
+            // APP11 (0xEB) or APP2 (0xE2) -> Often used for JUMBF / C2PA manifests
+            else if (marker === 0xeb || marker === 0xe2) {
+              const header = decodeAscii(payload, 40).toLowerCase();
+              const isC2pa = header.includes('jumb') || header.includes('c2pa') || marker === 0xeb;
+              if (isC2pa) {
+                addFinding(
+                  `JPEG:APP${marker - 0xe0} (JUMBF/C2PA)`,
+                  'C2PA Content Credentials Manifest',
+                  segLength,
+                  payload,
+                  true
+                );
+              }
+            }
+            // APP13 (0xED) -> IPTC / Photoshop IRB
+            else if (marker === 0xed) {
+              addFinding('JPEG:APP13 (IPTC)', 'IPTC / Photoshop Metadata', segLength, payload, false);
+            }
+            // COM (0xFE) -> JPEG Comment
+            else if (marker === 0xfe) {
+              addFinding('JPEG:COM', 'Embedded Comment Block', segLength, payload, false);
+            }
+
+            offset += 2 + segLength;
+          }
+        }
+
+        // --- C. WEBP SIGNATURE: RIFF .... WEBP ---
+        else if (
+          bytes.length > 12 &&
+          decodeAscii(bytes.slice(0, 4)) === 'RIFF' &&
+          decodeAscii(bytes.slice(8, 12)) === 'WEBP'
+        ) {
+          let offset = 12;
+          while (offset + 8 <= bytes.length) {
+            const fourCC = decodeAscii(bytes.slice(offset, offset + 4));
+            const chunkSize = view.getUint32(offset + 4, true); // Little endian
+            const paddedSize = chunkSize + (chunkSize % 2);
+            const chunkData = bytes.slice(offset + 8, Math.min(offset + 8 + chunkSize, bytes.length));
+
+            if (['EXIF', 'XMP ', 'C2PA', 'JUMB'].includes(fourCC)) {
+              const isAi = fourCC === 'C2PA' || fourCC === 'JUMB';
+              addFinding(
+                `WEBP:${fourCC.trim()}`,
+                isAi ? 'C2PA / JUMBF Provenance Chunk' : `WebP ${fourCC.trim()} Metadata`,
+                chunkSize,
+                chunkData,
+                isAi
+              );
+            }
+            offset += 8 + paddedSize;
+          }
+        }
+
+        return {
+          totalTags: findings.length,
+          hasAiProvenance,
+          parsedCameraExif,
+          findings,
+        };
+      }
+
+      // =========================================================================
+      // 3B. REAL BINARY TIFF/EXIF APP1 BUILDER (CAMERA + GPS IFD) & INJECTOR
+      // =========================================================================
+      function decimalToDmsRationals(decimalDeg) {
+        const abs = Math.abs(decimalDeg);
+        const deg = Math.floor(abs);
+        const minFloat = (abs - deg) * 60;
+        const min = Math.floor(minFloat);
+        const secFloat = (minFloat - min) * 60;
+        const secScaled = Math.round(secFloat * 10000);
+        return [
+          [deg, 1],
+          [min, 1],
+          [secScaled, 10000],
+        ];
+      }
+
+      function formatDecimalToDmsString(lat, lng) {
+        const fmt = (val, posHemi, negHemi) => {
+          const hemi = val >= 0 ? posHemi : negHemi;
+          const abs = Math.abs(val);
+          const d = Math.floor(abs);
+          const mFloat = (abs - d) * 60;
+          const m = Math.floor(mFloat);
+          const s = ((mFloat - m) * 60).toFixed(2);
+          return `${d}°${m}'${s}"${hemi}`;
+        };
+        return `${fmt(lat, 'N', 'S')}, ${fmt(lng, 'E', 'W')}`;
+      }
+
+      function formatExifTimestamp(randomizeRecent = true) {
+        const now = new Date();
+        if (randomizeRecent) {
+          const daysAgo = Math.floor(Math.random() * 7);
+          const hoursAgo = Math.floor(Math.random() * 14);
+          const minsAgo = Math.floor(Math.random() * 60);
+          now.setDate(now.getDate() - daysAgo);
+          now.setHours(Math.max(7, Math.min(21, now.getHours() - hoursAgo)));
+          now.setMinutes(minsAgo);
+        }
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}:${pad(now.getMonth() + 1)}:${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      }
+
+      function buildExifApp1Segment(profile, timestampStr, width = 0, height = 0, gpsConfig = null) {
+        const enc = new TextEncoder();
+        const asciiBytes = (str) => enc.encode(str + '\0');
+
+        // Use generic realistic smartphone defaults if GPS is injected without a camera preset
+        const cam = profile || {
+          make: 'Apple',
+          model: 'iPhone',
+          software: '18.2',
+          lensMake: 'Apple',
+          lensModel: 'iPhone back camera 5.96mm f/1.6',
+          focalLength: [596, 100],
+          focalLength35mm: 26,
+          fNumber: [16, 10],
+          iso: 50,
+          exposureTime: [1, 160],
+          colorSpace: 1,
+        };
+
+        // IFD0 Entries (sorted strictly by tag ID ascending per TIFF 6.0 spec)
+        const ifd0Spec = [
+          { tag: 0x010f, type: 2, data: asciiBytes(cam.make) }, // Make
+          { tag: 0x0110, type: 2, data: asciiBytes(cam.model) }, // Model
+          { tag: 0x0112, type: 3, value: 1 }, // Orientation: Normal
+          { tag: 0x011a, type: 5, rationals: [[72, 1]] }, // XResolution
+          { tag: 0x011b, type: 5, rationals: [[72, 1]] }, // YResolution
+          { tag: 0x0128, type: 3, value: 2 }, // ResolutionUnit: inches
+          { tag: 0x0131, type: 2, data: asciiBytes(cam.software) }, // Software
+          { tag: 0x0132, type: 2, data: asciiBytes(timestampStr) }, // DateTime
+          { tag: 0x0213, type: 3, value: 1 }, // YCbCrPositioning: Centered
+          { tag: 0x8769, type: 4, isSubIfdPointer: true }, // ExifIFDPointer
+        ];
+
+        if (gpsConfig && gpsConfig.enabled) {
+          ifd0Spec.push({ tag: 0x8825, type: 4, isGpsIfdPointer: true }); // GPSInfoIFDPointer
+        }
+
+        // Exif SubIFD Entries (sorted strictly by tag ID ascending per EXIF 2.32 spec)
+        const exifSubSpec = [
+          { tag: 0x829a, type: 5, rationals: [cam.exposureTime] }, // ExposureTime
+          { tag: 0x829d, type: 5, rationals: [cam.fNumber] }, // FNumber
+          { tag: 0x8822, type: 3, value: 2 }, // ExposureProgram: Normal program
+          { tag: 0x8827, type: 3, value: cam.iso }, // ISOSpeedRatings
+          { tag: 0x9000, type: 7, raw4: [0x30, 0x32, 0x33, 0x32] }, // ExifVersion "0232"
+          { tag: 0x9003, type: 2, data: asciiBytes(timestampStr) }, // DateTimeOriginal
+          { tag: 0x9004, type: 2, data: asciiBytes(timestampStr) }, // DateTimeDigitized
+          { tag: 0x920a, type: 5, rationals: [cam.focalLength] }, // FocalLength
+          { tag: 0xa001, type: 3, value: cam.colorSpace }, // ColorSpace (1 = sRGB)
+          { tag: 0xa002, type: 4, value: width || 4032 }, // PixelXDimension
+          { tag: 0xa003, type: 4, value: height || 3024 }, // PixelYDimension
+          { tag: 0xa405, type: 3, value: cam.focalLength35mm }, // FocalLengthIn35mmFilm
+          { tag: 0xa433, type: 2, data: asciiBytes(cam.lensMake) }, // LensMake
+          { tag: 0xa434, type: 2, data: asciiBytes(cam.lensModel) }, // LensModel
+        ];
+
+        // GPS SubIFD Entries (sorted strictly by tag ID ascending per EXIF GPS spec)
+        let gpsSubSpec = [];
+        if (gpsConfig && gpsConfig.enabled) {
+          const latRef = gpsConfig.lat >= 0 ? 'N' : 'S';
+          const lngRef = gpsConfig.lng >= 0 ? 'E' : 'W';
+          const altRef = gpsConfig.alt < 0 ? 1 : 0;
+          const absAlt = Math.round(Math.abs(gpsConfig.alt || 0) * 100);
+
+          // Parse timestampStr "YYYY:MM:DD HH:MM:SS" into UTC GPSTimeStamp & GPSDateStamp
+          const [datePart, timePart] = timestampStr.split(' ');
+          const [hh, mm, ss] = (timePart || '12:00:00').split(':').map((v) => parseInt(v, 10) || 0);
+          // "ASCII\0\0\0GPS"
+          const procMethod = new Uint8Array([0x41, 0x53, 0x43, 0x49, 0x49, 0x00, 0x00, 0x00, 0x47, 0x50, 0x53]);
+
+          gpsSubSpec = [
+            { tag: 0x0000, type: 1, raw4: [2, 3, 0, 0] }, // GPSVersionID: 2.3.0.0
+            { tag: 0x0001, type: 2, data: asciiBytes(latRef) }, // GPSLatitudeRef
+            { tag: 0x0002, type: 5, rationals: decimalToDmsRationals(gpsConfig.lat) }, // GPSLatitude (3 rationals)
+            { tag: 0x0003, type: 2, data: asciiBytes(lngRef) }, // GPSLongitudeRef
+            { tag: 0x0004, type: 5, rationals: decimalToDmsRationals(gpsConfig.lng) }, // GPSLongitude (3 rationals)
+            { tag: 0x0005, type: 1, byteVal: altRef }, // GPSAltitudeRef (0 = above sea level, 1 = below)
+            { tag: 0x0006, type: 5, rationals: [[absAlt, 100]] }, // GPSAltitude
+            { tag: 0x0007, type: 5, rationals: [[hh, 1], [mm, 1], [ss, 1]] }, // GPSTimeStamp (3 rationals)
+            { tag: 0x001b, type: 7, data: procMethod }, // GPSProcessingMethod (UNDEFINED)
+            { tag: 0x001d, type: 2, data: asciiBytes(datePart || '2026:12:12') }, // GPSDateStamp
+          ];
+        }
+
+        const allocateIfdData = (specList, startOffset) => {
+          let cur = startOffset;
+          const blocks = [];
+          for (const item of specList) {
+            if ((item.type === 2 || item.type === 7) && item.data && item.data.length > 4) {
+              item.offset = cur;
+              blocks.push(item.data);
+              cur += item.data.length;
+              if (cur % 2 === 1) {
+                blocks.push(new Uint8Array([0]));
+                cur += 1;
+              }
+            } else if (item.type === 5 && item.rationals) {
+              item.offset = cur;
+              const buf = new Uint8Array(item.rationals.length * 8);
+              const dv = new DataView(buf.buffer);
+              item.rationals.forEach(([num, den], idx) => {
+                dv.setUint32(idx * 8, num >>> 0, true);
+                dv.setUint32(idx * 8 + 4, (den || 1) >>> 0, true);
+              });
+              blocks.push(buf);
+              cur += buf.length;
+            }
+          }
+          return { nextOffset: cur, blocks };
+        };
+
+        const ifd0HeaderSize = 2 + ifd0Spec.length * 12 + 4;
+        const ifd0Alloc = allocateIfdData(ifd0Spec, 8 + ifd0HeaderSize);
+
+        const exifSubIfdOffset = ifd0Alloc.nextOffset;
+        const exifSubHeaderSize = 2 + exifSubSpec.length * 12 + 4;
+        const exifSubAlloc = allocateIfdData(exifSubSpec, exifSubIfdOffset + exifSubHeaderSize);
+
+        let gpsIfdOffset = 0;
+        let gpsSubHeaderSize = 0;
+        let gpsSubAlloc = { nextOffset: exifSubAlloc.nextOffset, blocks: [] };
+        if (gpsSubSpec.length > 0) {
+          gpsIfdOffset = exifSubAlloc.nextOffset;
+          gpsSubHeaderSize = 2 + gpsSubSpec.length * 12 + 4;
+          gpsSubAlloc = allocateIfdData(gpsSubSpec, gpsIfdOffset + gpsSubHeaderSize);
+        }
+
+        const tiffTotalLength = gpsSubAlloc.nextOffset;
+        // Total APP1 segment = FF E1 (2) + Length (2) + "Exif\0\0" (6) + TIFF body
+        const app1Segment = new Uint8Array(4 + 6 + tiffTotalLength);
+        const view = new DataView(app1Segment.buffer);
+
+        // JPEG APP1 Marker
+        app1Segment[0] = 0xff;
+        app1Segment[1] = 0xe1;
+        view.setUint16(2, 2 + 6 + tiffTotalLength, false); // Big-endian JPEG segment length
+        // "Exif\0\0"
+        app1Segment.set([0x45, 0x78, 0x69, 0x66, 0x00, 0x00], 4);
+
+        const tiffBase = 10;
+        // TIFF Little-Endian Header ("II" + 42 + IFD0 offset 8)
+        app1Segment[tiffBase] = 0x49;
+        app1Segment[tiffBase + 1] = 0x49;
+        view.setUint16(tiffBase + 2, 42, true);
+        view.setUint32(tiffBase + 4, 8, true);
+
+        const writeIfd = (baseOffset, entries) => {
+          view.setUint16(tiffBase + baseOffset, entries.length, true);
+          entries.forEach((entry, idx) => {
+            const pos = tiffBase + baseOffset + 2 + idx * 12;
+            view.setUint16(pos, entry.tag, true);
+            view.setUint16(pos + 2, entry.type, true);
+
+            if (entry.isSubIfdPointer) {
+              view.setUint32(pos + 4, 1, true);
+              view.setUint32(pos + 8, exifSubIfdOffset, true);
+            } else if (entry.isGpsIfdPointer) {
+              view.setUint32(pos + 4, 1, true);
+              view.setUint32(pos + 8, gpsIfdOffset, true);
+            } else if (entry.type === 1) {
+              if (entry.raw4) {
+                view.setUint32(pos + 4, 4, true);
+                app1Segment.set(entry.raw4, pos + 8);
+              } else {
+                view.setUint32(pos + 4, 1, true);
+                app1Segment[pos + 8] = entry.byteVal || 0;
+              }
+            } else if (entry.type === 2 || entry.type === 7) {
+              if (entry.raw4) {
+                view.setUint32(pos + 4, 4, true);
+                app1Segment.set(entry.raw4, pos + 8);
+              } else {
+                view.setUint32(pos + 4, entry.data.length, true);
+                if (entry.data.length <= 4) {
+                  app1Segment.set(entry.data, pos + 8);
+                } else {
+                  view.setUint32(pos + 8, entry.offset, true);
+                }
+              }
+            } else if (entry.type === 3) {
+              view.setUint32(pos + 4, 1, true);
+              view.setUint16(pos + 8, entry.value, true);
+            } else if (entry.type === 4) {
+              view.setUint32(pos + 4, 1, true);
+              view.setUint32(pos + 8, entry.value, true);
+            } else if (entry.type === 5) {
+              view.setUint32(pos + 4, entry.rationals.length, true);
+              view.setUint32(pos + 8, entry.offset, true);
+            }
+          });
+          // Next IFD offset = 0 (no IFD1 thumbnail)
+          view.setUint32(tiffBase + baseOffset + 2 + entries.length * 12, 0, true);
+        };
+
+        writeIfd(8, ifd0Spec);
+        let dataWritePos = tiffBase + 8 + ifd0HeaderSize;
+        for (const blk of ifd0Alloc.blocks) {
+          app1Segment.set(blk, dataWritePos);
+          dataWritePos += blk.length;
+        }
+
+        writeIfd(exifSubIfdOffset, exifSubSpec);
+        dataWritePos = tiffBase + exifSubIfdOffset + exifSubHeaderSize;
+        for (const blk of exifSubAlloc.blocks) {
+          app1Segment.set(blk, dataWritePos);
+          dataWritePos += blk.length;
+        }
+
+        if (gpsSubSpec.length > 0) {
+          writeIfd(gpsIfdOffset, gpsSubSpec);
+          dataWritePos = tiffBase + gpsIfdOffset + gpsSubHeaderSize;
+          for (const blk of gpsSubAlloc.blocks) {
+            app1Segment.set(blk, dataWritePos);
+            dataWritePos += blk.length;
+          }
+        }
+
+        return app1Segment;
+      }
+
+      async function injectExifIntoJpegBlob(jpegBlob, profile, timestampStr, gpsConfig = null) {
+        const buffer = await jpegBlob.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+          return jpegBlob;
+        }
+
+        // Extract JPEG dimensions from SOF0/SOF2 if present
+        let width = 0;
+        let height = 0;
+        const dv = new DataView(buffer);
+        let pos = 2;
+        while (pos + 9 < bytes.length) {
+          if (bytes[pos] !== 0xff) {
+            pos++;
+            continue;
+          }
+          const m = bytes[pos + 1];
+          if (m === 0xda || m === 0xd9) break;
+          const len = dv.getUint16(pos + 2, false);
+          if ((m === 0xc0 || m === 0xc2) && pos + 9 < bytes.length) {
+            height = dv.getUint16(pos + 5, false);
+            width = dv.getUint16(pos + 7, false);
+            break;
+          }
+          pos += 2 + len;
+        }
+
+        const app1Bytes = buildExifApp1Segment(profile, timestampStr, width, height, gpsConfig);
+        // Insert APP1 right after JPEG SOI (FF D8)
+        const soi = bytes.slice(0, 2);
+        const rest = bytes.slice(2);
+        return new Blob([soi, app1Bytes, rest], { type: 'image/jpeg' });
+      }
+
+      // =========================================================================
+      // 4. LOSSLESS BINARY STRIPPER (BYTE-LEVEL CHUNK REMOVAL)
+      // =========================================================================
+      function stripBinaryLossless(buffer, mimeType) {
+        const bytes = new Uint8Array(buffer);
+        const view = new DataView(buffer);
+
+        // PNG Lossless Chunk Filter
+        if (bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+          const chunks = [bytes.slice(0, 8)];
+          const stripTypes = new Set(['tEXt', 'iTXt', 'zTXt', 'eXIf', 'caBX', 'jumb', 'JUMB', 'tIME']);
+          let offset = 8;
+
+          while (offset + 12 <= bytes.length) {
+            const length = view.getUint32(offset, false);
+            const type = String.fromCharCode(
+              bytes[offset + 4],
+              bytes[offset + 5],
+              bytes[offset + 6],
+              bytes[offset + 7]
+            );
+            const fullChunkEnd = Math.min(offset + 12 + length, bytes.length);
+
+            if (!stripTypes.has(type)) {
+              chunks.push(bytes.slice(offset, fullChunkEnd));
+            }
+            if (type === 'IEND') break;
+            offset = fullChunkEnd;
+          }
+          return new Blob(chunks, { type: 'image/png' });
+        }
+
+        // JPEG Lossless Segment Filter
+        if (bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+          const segments = [bytes.slice(0, 2)]; // SOI
+          const stripMarkers = new Set([0xe1, 0xe2, 0xeb, 0xed, 0xfe]); // APP1, APP2, APP11, APP13, COM
+          let offset = 2;
+
+          while (offset + 4 <= bytes.length) {
+            if (bytes[offset] !== 0xff) {
+              offset++;
+              continue;
+            }
+            const marker = bytes[offset + 1];
+            if (marker === 0xda) {
+              // Copy Start of Scan through end of file
+              segments.push(bytes.slice(offset));
+              break;
+            }
+            if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+              segments.push(bytes.slice(offset, offset + 2));
+              offset += 2;
+              continue;
+            }
+            const segLength = view.getUint16(offset + 2, false);
+            const segEnd = Math.min(offset + 2 + segLength, bytes.length);
+
+            if (!stripMarkers.has(marker)) {
+              segments.push(bytes.slice(offset, segEnd));
+            }
+            offset = segEnd;
+          }
+          return new Blob(segments, { type: 'image/jpeg' });
+        }
+
+        // WebP Lossless Chunk Filter (Note: also clears VP8X metadata flags if needed via Canvas fallback)
+        if (
+          bytes.length > 12 &&
+          decodeAscii(bytes.slice(0, 4)) === 'RIFF' &&
+          decodeAscii(bytes.slice(8, 12)) === 'WEBP'
+        ) {
+          const keptChunks = [];
+          const stripFourCC = new Set(['EXIF', 'XMP ', 'C2PA', 'JUMB']);
+          let offset = 12;
+
+          while (offset + 8 <= bytes.length) {
+            const fourCC = decodeAscii(bytes.slice(offset, offset + 4));
+            const chunkSize = view.getUint32(offset + 4, true);
+            const paddedSize = chunkSize + (chunkSize % 2);
+            const chunkEnd = Math.min(offset + 8 + paddedSize, bytes.length);
+
+            if (!stripFourCC.has(fourCC)) {
+              const chunkCopy = bytes.slice(offset, chunkEnd);
+              // Clear EXIF (0x08) & XMP (0x04) bits in VP8X extended header flags
+              if (fourCC === 'VP8X' && chunkCopy.length > 8) {
+                chunkCopy[8] = chunkCopy[8] & ~0x0c;
+              }
+              keptChunks.push(chunkCopy);
+            }
+            offset = chunkEnd;
+          }
+
+          const bodySize = keptChunks.reduce((acc, c) => acc + c.length, 4);
+          const riffHeader = new Uint8Array(12);
+          riffHeader.set([0x52, 0x49, 0x46, 0x46], 0); // RIFF
+          new DataView(riffHeader.buffer).setUint32(4, bodySize, true);
+          riffHeader.set([0x57, 0x45, 0x42, 0x50], 8); // WEBP
+
+          return new Blob([riffHeader, ...keptChunks], { type: 'image/webp' });
+        }
+
+        // Fallback to original blob if unsupported container
+        return new Blob([buffer], { type: mimeType });
+      }
+
+      // =========================================================================
+      // 5. PIXEL RE-ENCODE ENGINE (HTML5 CANVAS FRESH PIXEL STREAM)
+      // =========================================================================
+      function reencodeViaCanvas(file, targetMime, quality) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth;
+              canvas.height = img.naturalHeight;
+              const ctx = canvas.getContext('2d');
+
+              // If exporting to JPEG, fill white background to prevent black alpha channel
+              if (targetMime === 'image/jpeg') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+              }
+
+              ctx.drawImage(img, 0, 0);
+              URL.revokeObjectURL(url);
+
+              canvas.toBlob(
+                (blob) => {
+                  if (!blob) {
+                    reject(new Error('Canvas gagal mengekspor gambar.'));
+                    return;
+                  }
+                  resolve(blob);
+                },
+                targetMime,
+                quality
+              );
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Gagal mendekode gambar ke Canvas.'));
+          };
+          img.src = url;
+        });
+      }
+
+      // =========================================================================
+      // 6. SYNTHETIC AI-TAGGED SAMPLE GENERATOR (FOR INSTANT TESTING)
+      // =========================================================================
+      function crc32(bytes) {
+        let crc = -1;
+        for (let i = 0; i < bytes.length; i++) {
+          crc ^= bytes[i];
+          for (let j = 0; j < 8; j++) {
+            crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+          }
+        }
+        return (crc ^ -1) >>> 0;
+      }
+
+      function createPngChunk(typeStr, dataBytes) {
+        const typeBytes = new TextEncoder().encode(typeStr);
+        const chunk = new Uint8Array(12 + dataBytes.length);
+        const view = new DataView(chunk.buffer);
+        view.setUint32(0, dataBytes.length, false);
+        chunk.set(typeBytes, 4);
+        chunk.set(dataBytes, 8);
+
+        const crcInput = new Uint8Array(4 + dataBytes.length);
+        crcInput.set(typeBytes, 0);
+        crcInput.set(dataBytes, 4);
+        view.setUint32(8 + dataBytes.length, crc32(crcInput), false);
+        return chunk;
+      }
+
+      async function generateAiTaggedSampleFile() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 400;
+        const ctx = canvas.getContext('2d');
+
+        // Futuristic synthetic artwork
+        const grad = ctx.createLinearGradient(0, 0, 640, 400);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.5, '#1e1b4b');
+        grad.addColorStop(1, '#083344');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 640, 400);
+
+        // Glowing orb & geometric grid
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.25)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < 640; x += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, 400);
+          ctx.stroke();
+        }
+        for (let y = 0; y < 400; y += 32) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(640, y);
+          ctx.stroke();
+        }
+
+        const orb = ctx.createRadialGradient(320, 190, 10, 320, 190, 130);
+        orb.addColorStop(0, 'rgba(139, 92, 246, 0.9)');
+        orb.addColorStop(0.5, 'rgba(6, 182, 212, 0.35)');
+        orb.addColorStop(1, 'rgba(6, 182, 212, 0)');
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(320, 190, 130, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 20px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SYNTHETIC AI ASSET // C2PA TEST SAMPLE', 320, 330);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px monospace';
+        ctx.fillText('Embedded: C2PA JUMBF + XMP DigitalSourceType + Prompt tEXt', 320, 355);
+
+        const baseBlob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        const baseBuffer = await baseBlob.arrayBuffer();
+        const baseBytes = new Uint8Array(baseBuffer);
+
+        // Inject simulated AI Provenance chunks right before IEND
+        const enc = new TextEncoder();
+        const c2paChunk = createPngChunk(
+          'caBX',
+          enc.encode('jumb.c2pa.manifest | c2pa.actions: created | digitalSourceType: http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia')
+        );
+        const xmpChunk = createPngChunk(
+          'iTXt',
+          enc.encode('XML:com.adobe.xmp\0\0\0\0\0<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:Description xmp:CreatorTool="Generative AI Engine v4.2" iptcExt:DigitalSourceType="TrainedAlgorithmicMedia"/></x:xmpmeta>')
+        );
+        const promptChunk = createPngChunk(
+          'tEXt',
+          enc.encode('parameters\0cyberpunk neon grid horizon, volumetric lighting, 8k --seed 84729104 --cfg 7.5')
+        );
+
+        // Locate IEND (last 12 bytes of standard canvas PNG)
+        const withoutIend = baseBytes.slice(0, baseBytes.length - 12);
+        const iendChunk = baseBytes.slice(baseBytes.length - 12);
+
+        const infectedBlob = new Blob([withoutIend, c2paChunk, xmpChunk, promptChunk, iendChunk], {
+          type: 'image/png',
+        });
+        return new File([infectedBlob], 'ai-generated-sample-c2pa.png', { type: 'image/png' });
+      }
+
+      // =========================================================================
+      // 7. QUEUE MANAGEMENT & PROCESSING PIPELINE
+      // =========================================================================
+      async function ingestFiles(fileList) {
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        const files = Array.from(fileList);
+        let addedCount = 0;
+
+        for (const file of files) {
+          if (!validTypes.includes(file.type)) {
+            showToast(`Format tidak didukung: ${file.name} (Gunakan JPG, PNG, atau WebP)`, 'warn');
+            continue;
+          }
+
+          try {
+            const buffer = await file.arrayBuffer();
+            const inspection = inspectImageBuffer(buffer, file.type);
+            const id = `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const previewUrl = URL.createObjectURL(file);
+
+            state.items.unshift({
+              id,
+              file,
+              name: file.name,
+              type: file.type,
+              originalSize: file.size,
+              previewUrl,
+              inspection,
+              status: 'inspected', // inspected | cleaning | cleaned
+              cleanBlob: null,
+              cleanSize: null,
+              cleanVerification: null,
+              cleanFormat: null,
+              expanded: inspection.totalTags > 0, // Auto-expand if tags detected
+            });
+            addedCount++;
+          } catch (err) {
+            console.error(err);
+            showToast(`Gagal membaca file ${file.name}`, 'error');
+          }
+        }
+
+        if (addedCount > 0) {
+          renderQueue();
+          showToast(`${addedCount} gambar berhasil dipindai secara lokal.`, 'info');
+        }
+      }
+
+      async function cleanSingleItem(id) {
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+
+        item.status = 'cleaning';
+        renderQueue();
+
+        try {
+          const mode = document.querySelector('input[name="cleanMode"]:checked').value;
+          const selectedFormat = el.outputFormat.value;
+          const quality = parseInt(el.qualitySlider.value, 10) / 100;
+          const selectedCameraKey = el.cameraProfile.value;
+          const cameraProfile = CAMERA_PROFILES[selectedCameraKey] || null;
+          const gpsEnabled = state.gps.enabled;
+          const shouldInjectExif = Boolean(cameraProfile || gpsEnabled);
+
+          let targetMime = item.type;
+          if (mode === 'reencode' && selectedFormat !== 'original') {
+            targetMime = selectedFormat;
+          }
+
+          // Standard TIFF/EXIF APP1 injection requires JPEG container
+          if (shouldInjectExif) {
+            targetMime = 'image/jpeg';
+          }
+
+          let cleanBlob;
+          if (mode === 'binary' && (!shouldInjectExif || item.type === 'image/jpeg')) {
+            const rawBuffer = await item.file.arrayBuffer();
+            cleanBlob = stripBinaryLossless(rawBuffer, item.type);
+            targetMime = cleanBlob.type || item.type;
+          } else {
+            cleanBlob = await reencodeViaCanvas(item.file, targetMime, quality);
+          }
+
+          let injectedMeta = null;
+          let injectedGps = null;
+          if (shouldInjectExif) {
+            const timestampStr = formatExifTimestamp(el.randomizeTimestamp.checked);
+            const gpsPayload = gpsEnabled
+              ? {
+                  enabled: true,
+                  lat: state.gps.lat,
+                  lng: state.gps.lng,
+                  alt: state.gps.alt,
+                  label: state.gps.locationLabel,
+                }
+              : null;
+
+            cleanBlob = await injectExifIntoJpegBlob(cleanBlob, cameraProfile, timestampStr, gpsPayload);
+            targetMime = 'image/jpeg';
+
+            if (cameraProfile) {
+              injectedMeta = {
+                ...cameraProfile,
+                timestamp: timestampStr,
+              };
+            }
+            if (gpsPayload) {
+              injectedGps = {
+                ...gpsPayload,
+                dms: formatDecimalToDmsString(gpsPayload.lat, gpsPayload.lng),
+              };
+            }
+          }
+
+          // Post-clean verification scan on the resulting Blob
+          const cleanBuffer = await cleanBlob.arrayBuffer();
+          const verification = inspectImageBuffer(cleanBuffer, targetMime);
+
+          item.cleanBlob = cleanBlob;
+          item.cleanSize = cleanBlob.size;
+          item.cleanVerification = verification;
+          item.cleanFormat = targetMime;
+          item.injectedMeta = injectedMeta;
+          item.injectedGps = injectedGps;
+          item.status = 'cleaned';
+
+          renderQueue();
+        } catch (err) {
+          console.error(err);
+          item.status = 'inspected';
+          renderQueue();
+          showToast(`Gagal membersihkan ${item.name}: ${err.message}`, 'error');
+        }
+      }
+
+      async function cleanAllItems() {
+        const pending = state.items.filter((x) => x.status !== 'cleaned');
+        const targets = pending.length > 0 ? pending : state.items;
+        for (const item of targets) {
+          await cleanSingleItem(item.id);
+        }
+        showToast('Seluruh gambar telah dibersihkan & diverifikasi.', 'success');
+      }
+
+      function getCleanFilename(item) {
+        const extMap = {
+          'image/png': 'png',
+          'image/jpeg': 'jpg',
+          'image/webp': 'webp',
+        };
+        const ext = extMap[item.cleanFormat] || 'png';
+        const baseName = item.name.replace(/\.[^/.]+$/, '');
+        return `${baseName}_clean.${ext}`;
+      }
+
+      function triggerDownloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function downloadAllCleaned() {
+        const cleanedItems = state.items.filter((x) => x.status === 'cleaned' && x.cleanBlob);
+        if (cleanedItems.length === 0) return;
+
+        if (cleanedItems.length === 1) {
+          triggerDownloadBlob(cleanedItems[0].cleanBlob, getCleanFilename(cleanedItems[0]));
+          return;
+        }
+
+        // Use JSZip if available, otherwise sequential download
+        if (typeof window.JSZip !== 'undefined') {
+          try {
+            const zip = new window.JSZip();
+            for (const item of cleanedItems) {
+              zip.file(getCleanFilename(item), item.cleanBlob);
+            }
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+            triggerDownloadBlob(zipBlob, `meta-strip-clean-${Date.now()}.zip`);
+            showToast(`Mengunduh arsip ZIP (${cleanedItems.length} file bersih).`, 'success');
+            return;
+          } catch (err) {
+            console.warn('JSZip fallback to sequential:', err);
+          }
+        }
+
+        cleanedItems.forEach((item, idx) => {
+          setTimeout(() => {
+            triggerDownloadBlob(item.cleanBlob, getCleanFilename(item));
+          }, idx * 250);
+        });
+      }
+
+      // =========================================================================
+      // 8. UI RENDERING
+      // =========================================================================
+      function updateStats() {
+        const total = state.items.length;
+        const flagged = state.items.filter((x) => x.inspection.totalTags > 0).length;
+        const cleaned = state.items.filter((x) => x.status === 'cleaned').length;
+
+        el.statTotal.textContent = total;
+        el.statFlagged.textContent = flagged;
+        el.statCleaned.textContent = cleaned;
+
+        el.cleanAllBtn.disabled = total === 0;
+        el.downloadAllBtn.disabled = cleaned === 0;
+
+        if (total === 0) {
+          el.statsBar.classList.add('hidden');
+          el.statsBar.classList.remove('grid');
+          el.emptyState.classList.remove('hidden');
+        } else {
+          el.statsBar.classList.remove('hidden');
+          el.statsBar.classList.add('grid');
+          el.emptyState.classList.add('hidden');
+        }
+      }
+
+      function renderQueue() {
+        updateStats();
+        el.fileList.innerHTML = '';
+
+        for (const item of state.items) {
+          const { inspection, cleanVerification, status } = item;
+
+          // Status badge before cleaning
+          let detectionBadge = '';
+          if (inspection.hasAiProvenance) {
+            detectionBadge = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 font-mono text-[11px] font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                AI Provenance / C2PA Terdeteksi (${inspection.totalTags} tag)
+              </span>`;
+          } else if (inspection.totalTags > 0) {
+            detectionBadge = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-[11px] font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                Metadata Ditemukan (${inspection.totalTags} tag)
+              </span>`;
+          } else {
+            detectionBadge = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px]">
+                0 Tag Metadata Biner
+              </span>`;
+          }
+
+          // Post-clean verification badge
+          let verifiedBadge = '';
+          if (status === 'cleaned' && cleanVerification) {
+            const injParts = [];
+            if (item.injectedMeta) injParts.push(item.injectedMeta.label);
+            if (item.injectedGps) injParts.push(`GPS ${item.injectedGps.lat.toFixed(4)}, ${item.injectedGps.lng.toFixed(4)}`);
+
+            if (injParts.length > 0) {
+              verifiedBadge = `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-semibold">
+                  <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  0 AI Tags • Injected: ${escapeHtml(injParts.join(' + '))} (${formatBytes(item.cleanSize)})
+                </span>`;
+            } else {
+              verifiedBadge = `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-semibold">
+                  <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  ${cleanVerification.totalTags} Metadata Tags • Verified Clean (${formatBytes(item.cleanSize)})
+                </span>`;
+            }
+          }
+
+          // Metadata table rows
+          let metadataRows = '';
+          if (inspection.findings.length === 0) {
+            metadataRows = `
+              <tr>
+                <td colspan="4" class="px-4 py-4 text-center font-mono text-xs text-slate-500">
+                  Tidak ditemukan segmen EXIF, XMP, IPTC, atau C2PA/JUMBF pada header file ini.
+                </td>
+              </tr>`;
+          } else {
+            metadataRows = inspection.findings
+              .map(
+                (f) => `
+                <tr class="border-t border-slate-800/80 hover:bg-slate-800/30">
+                  <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap ${f.aiFlag ? 'text-rose-300 font-semibold' : 'text-cyan-300'}">
+                    ${escapeHtml(f.marker)}
+                  </td>
+                  <td class="px-3 py-2.5 text-xs text-slate-300 whitespace-nowrap">
+                    ${escapeHtml(f.category)}
+                  </td>
+                  <td class="px-3 py-2.5 font-mono text-xs text-slate-400 whitespace-nowrap">
+                    ${formatBytes(f.size)}
+                  </td>
+                  <td class="px-3 py-2.5 font-mono text-[11px] text-slate-400 max-w-md truncate" title="${escapeHtml(f.snippet)}">
+                    ${escapeHtml(f.snippet)}
+                  </td>
+                </tr>`
+              )
+              .join('');
+          }
+
+          const card = document.createElement('article');
+          card.className = 'rounded-2xl bg-[#111827] border border-slate-800 overflow-hidden shadow-lg';
+          card.innerHTML = `
+            <div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <!-- Left: Thumbnail & File Info -->
+              <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <img
+                  src="${item.previewUrl}"
+                  alt="${escapeHtml(item.name)}"
+                  class="w-16 h-16 rounded-xl object-cover bg-slate-900 border border-slate-700 shrink-0"
+                />
+                <div class="min-w-0 space-y-1.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-mono text-xs sm:text-sm font-semibold text-white truncate max-w-[240px] sm:max-w-sm" title="${escapeHtml(item.name)}">
+                      ${escapeHtml(item.name)}
+                    </h3>
+                    <span class="font-mono text-[11px] text-slate-400">
+                      (${formatBytes(item.originalSize)})
+                    </span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${detectionBadge}
+                    ${verifiedBadge}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Card Actions -->
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-action="toggle"
+                  data-id="${item.id}"
+                  class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 font-mono text-xs border border-slate-700 transition cursor-pointer"
+                >
+                  ${item.expanded ? 'Sembunyikan Tag' : `Inspeksi Tag (${inspection.totalTags})`}
+                </button>
+
+                ${
+                  status === 'cleaned'
+                    ? `<button
+                        type="button"
+                        data-action="download"
+                        data-id="${item.id}"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer shadow-md shadow-emerald-500/15"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Unduh Bersih</span>
+                      </button>`
+                    : `<button
+                        type="button"
+                        data-action="clean"
+                        data-id="${item.id}"
+                        ${status === 'cleaning' ? 'disabled' : ''}
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition cursor-pointer"
+                      >
+                        <span>${status === 'cleaning' ? 'Memproses...' : 'Clean & Verify'}</span>
+                      </button>`
+                }
+
+                <button
+                  type="button"
+                  data-action="remove"
+                  data-id="${item.id}"
+                  aria-label="Hapus item"
+                  class="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-800 transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Expandable Binary Metadata Inspection Drawer -->
+            <div class="${item.expanded ? 'block' : 'hidden'} border-t border-slate-800 bg-[#090d16]/75">
+              ${
+                status === 'cleaned' && (item.injectedMeta || item.injectedGps)
+                  ? `<div class="p-4 border-b border-emerald-500/25 bg-emerald-950/15 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-mono text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">
+                          ✓ Verifikasi Output: 0 AI/Provenance Tags + EXIF APP1 Aktif
+                        </span>
+                        <span class="font-mono text-[10px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+                          JPEG / TIFF Little-Endian
+                        </span>
+                      </div>
+                      ${
+                        item.injectedMeta
+                          ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] text-slate-300 pt-1">
+                              <div><span class="text-slate-500">Make:</span> ${escapeHtml(item.injectedMeta.make)}</div>
+                              <div><span class="text-slate-500">Model:</span> ${escapeHtml(item.injectedMeta.model)}</div>
+                              <div><span class="text-slate-500">Aperture:</span> ${escapeHtml(item.injectedMeta.fNumberDisplay)}</div>
+                              <div><span class="text-slate-500">Shutter:</span> ${escapeHtml(item.injectedMeta.exposureDisplay)}</div>
+                              <div><span class="text-slate-500">ISO:</span> ${item.injectedMeta.iso}</div>
+                              <div><span class="text-slate-500">Focal:</span> ${escapeHtml(item.injectedMeta.focalLengthDisplay)}</div>
+                              <div class="col-span-2"><span class="text-slate-500">DateTimeOriginal:</span> ${escapeHtml(item.injectedMeta.timestamp)}</div>
+                              <div class="col-span-2 sm:col-span-4 text-slate-400 truncate"><span class="text-slate-500">LensModel:</span> ${escapeHtml(item.injectedMeta.lensModel)}</div>
+                            </div>`
+                          : ''
+                      }
+                      ${
+                        item.injectedGps
+                          ? `<div class="pt-2 border-t border-emerald-500/20 grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px] text-sky-300">
+                              <div><span class="text-slate-500">GPSLatitude:</span> ${item.injectedGps.lat.toFixed(6)} (${item.injectedGps.lat >= 0 ? 'N' : 'S'})</div>
+                              <div><span class="text-slate-500">GPSLongitude:</span> ${item.injectedGps.lng.toFixed(6)} (${item.injectedGps.lng >= 0 ? 'E' : 'W'})</div>
+                              <div><span class="text-slate-500">GPSAltitude:</span> ${Math.round(item.injectedGps.alt)}m • ${escapeHtml(item.injectedGps.dms)}</div>
+                            </div>`
+                          : ''
+                      }
+                    </div>`
+                  : ''
+              }
+              <div class="px-4 py-2.5 flex items-center justify-between border-b border-slate-800/80">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                  Hasil Pemindaian Biner Asli (Sebelum Pembersihan)
+                </span>
+                <span class="font-mono text-[11px] text-cyan-400">
+                  ${item.type}
+                </span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="font-mono text-[10px] uppercase text-slate-500 bg-slate-900/50">
+                      <th class="px-3 py-2">Marker / Chunk</th>
+                      <th class="px-3 py-2">Kategori</th>
+                      <th class="px-3 py-2">Ukuran</th>
+                      <th class="px-3 py-2">Cuplikan Payload</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${metadataRows}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+
+          el.fileList.appendChild(card);
+        }
+      }
+
+      // =========================================================================
+      // 9. EVENT LISTENERS
+      // =========================================================================
+      el.dropZone.addEventListener('click', () => el.fileInput.click());
+      el.dropZone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.fileInput.click();
+        }
+      });
+
+      el.fileInput.addEventListener('change', (e) => {
+        if (e.target.files?.length) {
+          ingestFiles(e.target.files);
+          el.fileInput.value = '';
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        el.dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.dropZone.classList.add('border-cyan-400', 'bg-[#161f33]');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        el.dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.dropZone.classList.remove('border-cyan-400', 'bg-[#161f33]');
+        });
+      });
+
+      el.dropZone.addEventListener('drop', (e) => {
+        if (e.dataTransfer?.files?.length) {
+          ingestFiles(e.dataTransfer.files);
+        }
+      });
+
+      // Sample Generator Button
+      el.loadSampleBtn.addEventListener('click', async () => {
+        el.loadSampleBtn.disabled = true;
+        try {
+          const sampleFile = await generateAiTaggedSampleFile();
+          await ingestFiles([sampleFile]);
+        } finally {
+          el.loadSampleBtn.disabled = false;
+        }
+      });
+
+      // Mode Radio Switching Styling & Options Toggle
+      document.querySelectorAll('input[name="cleanMode"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          const isReencode = e.target.value === 'reencode';
+          el.reencodeOptions.classList.toggle('opacity-40', !isReencode);
+          el.reencodeOptions.classList.toggle('pointer-events-none', !isReencode);
+
+          if (isReencode) {
+            el.modeReencodeCard.classList.replace('bg-[#0d1322]', 'bg-[#161f33]');
+            el.modeReencodeCard.classList.replace('border-slate-800', 'border-cyan-500/40');
+            el.modeBinaryCard.classList.replace('bg-[#161f33]', 'bg-[#0d1322]');
+            el.modeBinaryCard.classList.replace('border-cyan-500/40', 'border-slate-800');
+          } else {
+            el.modeBinaryCard.classList.replace('bg-[#0d1322]', 'bg-[#161f33]');
+            el.modeBinaryCard.classList.replace('border-slate-800', 'border-cyan-500/40');
+            el.modeReencodeCard.classList.replace('bg-[#161f33]', 'bg-[#0d1322]');
+            el.modeReencodeCard.classList.replace('border-cyan-500/40', 'border-slate-800');
+          }
+        });
+      });
+
+      el.qualitySlider.addEventListener('input', (e) => {
+        el.qualityValue.textContent = `${e.target.value}%`;
+      });
+
+      function updateCameraPreviewUI() {
+        const key = el.cameraProfile.value;
+        const prof = CAMERA_PROFILES[key];
+        if (!prof) {
+          el.cameraPreviewCard.classList.add('hidden');
+          el.exifModeBadge.textContent = 'OFF';
+          el.exifModeBadge.className =
+            'font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+          return;
+        }
+
+        el.exifModeBadge.textContent = 'ACTIVE';
+        el.exifModeBadge.className =
+          'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold';
+
+        el.camPreviewTitle.textContent = `${prof.make} ${prof.model} (${prof.software})`;
+        const sampleTime = formatExifTimestamp(el.randomizeTimestamp.checked);
+        el.camPreviewGrid.innerHTML = `
+          <div><span class="text-slate-500">Make:</span> ${escapeHtml(prof.make)}</div>
+          <div><span class="text-slate-500">Model:</span> ${escapeHtml(prof.model)}</div>
+          <div><span class="text-slate-500">Aperture:</span> ${escapeHtml(prof.fNumberDisplay)}</div>
+          <div><span class="text-slate-500">Shutter:</span> ${escapeHtml(prof.exposureDisplay)}</div>
+          <div><span class="text-slate-500">ISO:</span> ${prof.iso}</div>
+          <div><span class="text-slate-500">Focal:</span> ${escapeHtml(prof.focalLengthDisplay)}</div>
+          <div class="col-span-2"><span class="text-slate-500">Timestamp:</span> ${escapeHtml(sampleTime)}</div>
+          <div class="col-span-2 truncate text-slate-400" title="${escapeHtml(prof.lensModel)}"><span class="text-slate-500">Lens:</span> ${escapeHtml(prof.lensModel)}</div>
+        `;
+        el.cameraPreviewCard.classList.remove('hidden');
+      }
+
+      el.cameraProfile.addEventListener('change', updateCameraPreviewUI);
+      el.randomizeTimestamp.addEventListener('change', updateCameraPreviewUI);
+
+      // =========================================================================
+      // 9B. INTERACTIVE LEAFLET GPS MAP & COORDINATE SYNCHRONIZATION
+      // =========================================================================
+      function syncGpsCoordinates(lat, lng, alt = state.gps.alt, label = null, panMap = true) {
+        const clampedLat = Math.max(-90, Math.min(90, Number(lat) || 0));
+        const clampedLng = Math.max(-180, Math.min(180, Number(lng) || 0));
+        const cleanAlt = Math.max(-500, Math.min(9000, Number(alt) || 0));
+
+        state.gps.lat = Number(clampedLat.toFixed(6));
+        state.gps.lng = Number(clampedLng.toFixed(6));
+        state.gps.alt = Math.round(cleanAlt);
+        if (label) state.gps.locationLabel = label;
+
+        el.gpsLatInput.value = state.gps.lat;
+        el.gpsLngInput.value = state.gps.lng;
+        el.gpsAltInput.value = state.gps.alt;
+        el.gpsDmsPreview.textContent = `${formatDecimalToDmsString(state.gps.lat, state.gps.lng)} • ${state.gps.alt}m`;
+
+        if (state.gps.marker) {
+          state.gps.marker.setLatLng([state.gps.lat, state.gps.lng]);
+        }
+        if (panMap && state.gps.map) {
+          state.gps.map.setView([state.gps.lat, state.gps.lng], Math.max(state.gps.map.getZoom(), 13));
+        }
+      }
+
+      function initGpsMapIfNeeded() {
+        if (state.gps.map) {
+          setTimeout(() => state.gps.map.invalidateSize(), 120);
+          return;
+        }
+        if (typeof window.L === 'undefined') {
+          el.gpsMap.classList.add('hidden');
+          el.gpsMapOfflineNotice.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const map = window.L.map('gpsMap', {
+            center: [state.gps.lat, state.gps.lng],
+            zoom: 13,
+            zoomControl: true,
+          });
+
+          window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 19,
+          }).addTo(map);
+
+          const pinIcon = window.L.divIcon({
+            className: 'custom-gps-pin',
+            html: `<div style="width:22px;height:22px;border-radius:9999px;background:rgba(56,189,248,0.28);border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(56,189,248,0.75);">
+                    <div style="width:8px;height:8px;border-radius:9999px;background:#f8fafc;"></div>
+                   </div>`,
+            iconSize: [22, 22],
+            iconAnchor: [11, 11],
+          });
+
+          const marker = window.L.marker([state.gps.lat, state.gps.lng], {
+            draggable: true,
+            icon: pinIcon,
+          }).addTo(map);
+
+          marker.on('dragend', () => {
+            const pos = marker.getLatLng();
+            syncGpsCoordinates(pos.lat, pos.lng, state.gps.alt, 'Custom Map Pin', false);
+          });
+
+          map.on('click', (e) => {
+            syncGpsCoordinates(e.latlng.lat, e.latlng.lng, state.gps.alt, 'Custom Map Pin', false);
+          });
+
+          state.gps.map = map;
+          state.gps.marker = marker;
+          setTimeout(() => map.invalidateSize(), 150);
+        } catch (err) {
+          console.warn('Leaflet init error:', err);
+          el.gpsMap.classList.add('hidden');
+          el.gpsMapOfflineNotice.classList.remove('hidden');
+        }
+      }
+
+      el.gpsToggle.addEventListener('change', (e) => {
+        state.gps.enabled = e.target.checked;
+        if (state.gps.enabled) {
+          el.gpsPanel.classList.remove('hidden');
+          el.gpsModeBadge.textContent = 'ACTIVE';
+          el.gpsModeBadge.className =
+            'font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold';
+          initGpsMapIfNeeded();
+          syncGpsCoordinates(state.gps.lat, state.gps.lng, state.gps.alt, null, false);
+        } else {
+          el.gpsPanel.classList.add('hidden');
+          el.gpsModeBadge.textContent = 'OFF';
+          el.gpsModeBadge.className =
+            'font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+        }
+      });
+
+      document.querySelectorAll('button[data-gps-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = GPS_PRESETS[btn.dataset.gpsPreset];
+          if (!preset) return;
+          syncGpsCoordinates(preset.lat, preset.lng, preset.alt, preset.label, true);
+          showToast(`Pin lokasi dipindahkan ke ${preset.label}.`, 'info');
+        });
+      });
+
+      el.gpsCurrentLocBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('Browser tidak mendukung Geolocation API.', 'warn');
+          return;
+        }
+        el.gpsCurrentLocBtn.disabled = true;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            el.gpsCurrentLocBtn.disabled = false;
+            const alt = pos.coords.altitude !== null ? pos.coords.altitude : state.gps.alt;
+            syncGpsCoordinates(pos.coords.latitude, pos.coords.longitude, alt, 'Current Device GPS', true);
+            showToast('Koordinat GPS perangkat berhasil diambil.', 'success');
+          },
+          (err) => {
+            el.gpsCurrentLocBtn.disabled = false;
+            showToast(`Gagal mengambil lokasi perangkat: ${err.message}`, 'warn');
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      async function searchGpsLocation() {
+        const query = el.gpsSearchInput.value.trim();
+        if (!query) return;
+        el.gpsSearchBtn.disabled = true;
+        el.gpsSearchBtn.textContent = '...';
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+          const res = await fetch(url, { headers: { Accept: 'application/json' } });
+          const results = await res.json();
+          if (results && results.length > 0) {
+            const top = results[0];
+            syncGpsCoordinates(parseFloat(top.lat), parseFloat(top.lon), state.gps.alt, top.display_name, true);
+            showToast(`Lokasi ditemukan: ${top.display_name.split(',')[0]}`, 'success');
+          } else {
+            showToast('Lokasi tidak ditemukan. Coba kata kunci lain.', 'warn');
+          }
+        } catch {
+          showToast('Pencarian alamat gagal (periksa koneksi internet).', 'error');
+        } finally {
+          el.gpsSearchBtn.disabled = false;
+          el.gpsSearchBtn.textContent = 'Cari';
+        }
+      }
+
+      el.gpsSearchBtn.addEventListener('click', searchGpsLocation);
+      el.gpsSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          searchGpsLocation();
+        }
+      });
+
+      [el.gpsLatInput, el.gpsLngInput, el.gpsAltInput].forEach((inp) => {
+        inp.addEventListener('change', () => {
+          syncGpsCoordinates(el.gpsLatInput.value, el.gpsLngInput.value, el.gpsAltInput.value, 'Manual Coordinates', true);
+        });
+      });
+
+      el.cleanAllBtn.addEventListener('click', cleanAllItems);
+      el.downloadAllBtn.addEventListener('click', downloadAllCleaned);
+
+      el.clearQueueBtn.addEventListener('click', () => {
+        state.items.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+        state.items = [];
+        renderQueue();
+        showToast('Daftar antrean telah dikosongkan.', 'info');
+      });
+
+      // Event Delegation for Card Actions
+      el.fileList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const { action, id } = btn.dataset;
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+
+        if (action === 'toggle') {
+          item.expanded = !item.expanded;
+          renderQueue();
+        } else if (action === 'clean') {
+          cleanSingleItem(id);
+        } else if (action === 'download' && item.cleanBlob) {
+          triggerDownloadBlob(item.cleanBlob, getCleanFilename(item));
+        } else if (action === 'remove') {
+          URL.revokeObjectURL(item.previewUrl);
+          state.items = state.items.filter((x) => x.id !== id);
+          renderQueue();
+        }
+      });
+
+      // Initial render
+      renderQueue();
+    })();
+  </script>
+</body>
+</html>
