@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10141d">
+<title>Private Browser</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f16;--panel:#121925;--panel2:#192333;--line:#263347;--text:#edf3fc;--muted:#91a0b5;--accent:#78a9ff;--good:#55d6a0;--warn:#f0bd69;--bad:#ff7f86}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(11,15,22,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}
+.top{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7db5ff,#6b7cff);display:grid;place-items:center;color:#08111e;font-weight:900;font-size:20px}.brand{font-weight:750;letter-spacing:.2px}.sub{font-size:12px;color:var(--muted)}.spacer{flex:1}
+.status{font-size:12px;color:var(--good);border:1px solid #245b49;padding:5px 9px;border-radius:99px}
+main{max-width:1200px;margin:22px auto;padding:0 16px 50px}.address{display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);padding:8px;border-radius:16px;box-shadow:0 12px 30px #0002}
+input,select,button{font:inherit}input{min-width:0;background:transparent;border:0;outline:0;color:var(--text);padding:10px;width:100%}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 14px;cursor:pointer}button.primary{background:var(--accent);color:#08111e;border-color:var(--accent);font-weight:700}button:active{transform:scale(.98)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.toolbar button{font-size:13px;padding:8px 12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}.browser-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}.browser-head h2{font-size:15px;margin:0}.hint{color:var(--muted);font-size:12px}
+iframe{width:100%;height: min(68vh,720px);min-height:420px;border:1px solid var(--line);border-radius:12px;background:white}.empty{height: min(68vh,720px);min-height:420px;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted)}
+.section{margin-top:14px}.section h3{font-size:14px;margin:0 0 10px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row strong{font-size:13px;display:block}.row small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.switch{appearance:none;width:42px;height:24px;background:#3a4658;border-radius:99px;position:relative;cursor:pointer;flex:none}.switch:checked{background:#3b9c79}.switch:before{content:"";position:absolute;width:18px;height:18px;background:white;border-radius:50%;top:3px;left:3px;transition:.18s}.switch:checked:before{left:21px}
+.field{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.field label{font-size:11px;color:var(--muted)}.field input{margin-top:4px;background:#0c131e;border:1px solid var(--line);border-radius:9px;padding:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1;font-size:12px}
+.note{background:#1b2636;border:1px solid #34465f;padding:11px;border-radius:12px;color:#b9c8dc;font-size:12px;margin-top:12px}.pill{font-size:10px;padding:3px 7px;border-radius:99px;background:#25344a;color:#b9d5ff}.result{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+footer{max-width:1200px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.side .card{margin:0}.side .card:last-child{grid-column:1/-1}}
+@media(max-width:560px){main{margin-top:14px}.side{display:block}.side .card{margin-top:12px}.address{gap:4px}.address button{padding:9px 11px}iframe,.empty{min-height:52vh;height:52vh}.status{display:none}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo">P</div><div><div class="brand">Private Browser</div><div class="sub">A privacy-focused browser shell</div></div><div class="spacer"></div><span class="status" id="status">● Ready</span></div></header>
+<main>
+  <form class="address" id="navForm">
+    <input id="url" autocomplete="url" spellcheck="false" placeholder="Search or enter website address" aria-label="Address or search">
+    <button type="button" id="homeBtn" title="Home">⌂</button>
+    <button class="primary" type="submit">Go</button>
+  </form>
+  <div class="toolbar">
+    <button id="backBtn">← Back</button><button id="forwardBtn">Forward →</button><button id="reloadBtn">↻ Reload</button>
+    <button id="externalBtn">Open externally ↗</button><button id="testBtn">GPS test page</button>
+  </div>
+  <div class="layout">
+    <section class="card">
+      <div class="browser-head"><h2 id="viewTitle">Start page</h2><span class="spacer"></span><span class="pill">HTML shell</span></div>
+      <div id="empty" class="empty"><div><div style="font-size:34px;margin-bottom:8px">◈</div><strong style="color:var(--text)">Welcome to Private Browser</strong><p>Enter a URL or search query above.<br>Some websites block embedded viewing.</p><button class="primary" id="startTest">Run GPS demo</button></div></div>
+      <iframe id="view" title="Web page" hidden referrerpolicy="no-referrer" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+      <div class="note">If a site refuses to load here, use <b>Open externally</b>. This HTML file cannot bypass a site's iframe restrictions or browser security policy.</div>
+    </section>
+    <aside class="side">
+      <section class="card">
+        <h3>Network & DNS</h3>
+        <div class="row"><div><strong>Cloudflare DNS over HTTPS</strong><small>Resolver lookup via 1.1.1.1</small></div><input class="switch" type="checkbox" id="dohToggle" checked></div>
+        <div class="row"><div><strong>DNS resolver</strong><small id="dnsState">DoH lookup enabled</small></div><span class="pill">1.1.1.1</span></div>
+        <div class="actions"><button id="dnsCheck">Test DNS lookup</button></div>
+        <div class="result" id="dnsResult">No DNS test run yet.</div>
+        <div class="note">This controls only DNS-over-HTTPS lookups made by this page. It does not change, disable, or replace your device's system DNS or route normal browser traffic through Cloudflare.</div>
+      </section>
+      <section class="card">
+        <h3>Virtual location</h3>
+        <div class="row"><div><strong>GPS simulation</strong><small>For the built-in test page only</small></div><input class="switch" type="checkbox" id="gpsToggle"></div>
+        <div class="field">
+          <label>Latitude<input id="lat" type="number" step="any" value="-6.9147"></label>
+          <label>Longitude<input id="lon" type="number" step="any" value="107.6098"></label>
+        </div>
+        <div class="field">
+          <label>Accuracy (meters)<input id="accuracy" type="number" min="1" value="20"></label>
+          <label>Altitude (meters)<input id="altitude" type="number" step="any" value="0"></label>
+        </div>
+        <div class="actions"><button id="applyGps" class="primary">Apply simulation</button><button id="resetGps">Reset</button></div>
+        <div class="result" id="gpsResult">Simulation is off.</div>
+        <div class="note">A normal standalone HTML page cannot inject a fake GPS provider into unrelated cross-origin websites or change device GPS. The simulation is demonstrated on the internal GPS test page below.</div>
+      </section>
+      <section class="card">
+        <h3>Privacy</h3>
+        <div class="row"><div><strong>Referrer policy</strong><small>Suppress referrer on embedded page</small></div><span class="pill">No-referrer</span></div>
+        <div class="row"><div><strong>Clear local settings</strong><small>Remove this app's saved preferences</small></div><button id="clearBtn">Clear</button></div>
+        <div class="result" id="privacyResult">Settings are stored locally in this browser.</div>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer>Private Browser HTML Edition · A browser-like interface, not a standalone browser engine, VPN, system DNS controller, or device-wide GPS spoofer.</footer>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const frame = $('view'), empty = $('empty'), address = $('url');
+  let current = '', historyStack = [], historyIndex = -1, gpsConfig = null;
+  const setStatus = s => $('status').textContent = '● ' + s;
+  function normalize(input) {
+    const value = input.trim();
+    if (!value) return '';
+    if (/^https?:\/\//i.test(value)) return value;
+    if (/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(value)) return 'https://' + value;
+    return 'https://www.google.com/search?q=' + encodeURIComponent(value);
+  }
+  function navigate(input, push=true) {
+    const target = normalize(input);
+    if (!target) return;
+    current = target; address.value = target; $('viewTitle').textContent = target;
+    frame.src = target; frame.hidden = false; empty.hidden = true;
+    if (push) { historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push(target); historyIndex++; }
+    setStatus('Navigating');
+  }
+  $('navForm').addEventListener('submit', e => { e.preventDefault(); navigate(address.value); });
+  $('homeBtn').onclick = () => { frame.hidden = true; frame.src = 'about:blank'; empty.hidden = false; address.value=''; $('viewTitle').textContent='Start page'; current=''; setStatus('Ready'); };
+  $('backBtn').onclick = () => { if(historyIndex > 0) navigate(historyStack[--historyIndex], false); };
+  $('forwardBtn').onclick = () => { if(historyIndex < historyStack.length-1) navigate(historyStack[++historyIndex], false); };
+  $('reloadBtn').onclick = () => { if(current) frame.src = current; };
+  $('externalBtn').onclick = () => { if(current) window.open(current, '_blank', 'noopener,noreferrer'); else if(address.value) window.open(normalize(address.value), '_blank', 'noopener,noreferrer'); };
+  frame.addEventListener('load', () => setStatus('Frame loaded (site may restrict content)'));
+  frame.addEventListener('error', () => setStatus('Load error'));
+
+  $('dohToggle').onchange = e => {
+    $('dnsState').textContent = e.target.checked ? 'DoH lookup enabled' : 'DoH lookup disabled';
+    $('dnsResult').textContent = e.target.checked ? 'Ready to test Cloudflare DoH.' : 'Internal DoH lookup is disabled. Device DNS is unchanged.';
+  };
+  $('dnsCheck').onclick = async () => {
+    if (!$('dohToggle').checked) { $('dnsResult').textContent = 'Enable DoH lookup first.'; return; }
+    $('dnsResult').textContent = 'Checking example.com via Cloudflare DoH…';
+    try {
+      const response = await fetch('https://cloudflare-dns.com/dns-query?name=example.com&type=A', {headers:{accept:'application/dns-json'}});
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      const answers = (data.Answer || []).map(a => a.data).join('\n') || 'No A records returned.';
+      $('dnsResult').textContent = 'Cloudflare DoH response: ' + response.status + '\n' + answers;
+    } catch(err) {
+      $('dnsResult').textContent = 'DoH test failed: ' + err.message + '\nThis may be caused by network restrictions or CORS.';
+    }
+  };
+
+  function readGps() {
+    const lat = Number($('lat').value), lon = Number($('lon').value);
+    const accuracy = Math.max(1, Number($('accuracy').value) || 20);
+    const altitude = Number($('altitude').value) || 0;
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lon) || lon < -180 || lon > 180) throw new Error('Latitude or longitude is out of range.');
+    return {latitude:lat, longitude:lon, accuracy, altitude, altitudeAccuracy:null, heading:null, speed:null};
+  }
+  function installGpsDemo() {
+    if (!gpsConfig) throw new Error('Set and apply a virtual location first.');
+    const p = gpsConfig;
+    const pos = {coords:p, timestamp:Date.now()};
+    const page = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPS Test</title><style>body{font:16px system-ui;background:#101722;color:#edf3fc;padding:24px}main{max-width:560px;margin:auto}article{background:#1a2637;padding:18px;border-radius:14px;margin:12px 0}small{color:#9aabc2}button{padding:10px 14px;border-radius:9px;border:0;background:#80b2ff;color:#091321;font-weight:700}</style></head><body><main><h2>Virtual GPS Test</h2><p><small>Built-in demonstration page. This does not change device location.</small></p><article id="out">Reading simulated location…</article><button onclick="read()">Read location again</button></main><script>
+const p=${JSON.stringify(pos)};
+function read(){document.getElementById('out').innerHTML='<b>Latitude:</b> '+p.coords.latitude+'<br><b>Longitude:</b> '+p.coords.longitude+'<br><b>Accuracy:</b> '+p.coords.accuracy+' m<br><b>Timestamp:</b> '+new Date(p.timestamp).toLocaleString();}
+navigator.geolocation.getCurrentPosition=(success,error)=>success(p);
+navigator.geolocation.watchPosition=(success,error)=>{success(p);return 1};
+navigator.geolocation.clearWatch=()=>{};
+read();
+<\/script></body></html>`;
+    const blob = new Blob([page], {type:'text/html'});
+    const objectUrl = URL.createObjectURL(blob);
+    frame.src = objectUrl; frame.hidden=false; empty.hidden=true;
+    $('viewTitle').textContent='Virtual GPS test'; address.value='internal://gps-test';
+    current=''; setStatus('GPS demo');
+  }
+  $('gpsToggle').onchange = e => {
+    $('gpsResult').textContent = e.target.checked ? 'Simulation selected. Apply coordinates to use the internal test page.' : 'Simulation switch is off.';
+  };
+  $('applyGps').onclick = () => {
+    try {
+      gpsConfig = readGps(); $('gpsToggle').checked = true;
+      $('gpsResult').textContent = 'Virtual coordinates ready: ' + gpsConfig.latitude + ', ' + gpsConfig.longitude + '. Open GPS test page to verify.';
+      setStatus('GPS config ready');
+    } catch(e) { $('gpsResult').textContent = e.message; }
+  };
+  $('resetGps').onclick = () => {
+    $('lat').value='-6.9147'; $('lon').value='107.6098'; $('accuracy').value='20'; $('altitude').value='0';
+    $('gpsToggle').checked=false; gpsConfig=null; $('gpsResult').textContent='Simulation is off.';
+  };
+  $('testBtn').onclick = installGpsDemo;
+  $('startTest').onclick = () => { if(!gpsConfig) $('applyGps').click(); installGpsDemo(); };
+  $('clearBtn').onclick = () => {
+    try { localStorage.clear(); $('privacyResult').textContent='Local storage cleared for this origin.'; }
+    catch(e) { $('privacyResult').textContent='Could not clear storage: '+e.message; }
+  };
+})();
+</script>
+</body>
+</html>
