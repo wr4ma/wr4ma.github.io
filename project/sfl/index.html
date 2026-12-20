@@ -1,1 +1,82 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Satu Film Lagi (SFL) — Panduan Timeline Maraton Film & Serial</title>
+  <meta name="description" content="Satu Film Lagi (SFL) adalah panduan interaktif timeline maraton film dan serial TV terkait dengan urutan rilis, kronologis, rating, estimasi durasi nonton, dan trailer resmi." />
+  <meta property="og:title" content="Satu Film Lagi (SFL) — Timeline Maraton Film & Serial" />
+  <meta property="og:description" content="Cek urutan rilis dan kronologis maraton film & serial TV Middle-earth, Wizarding World, Avengers, Star Wars, hingga semesta horor ikonik lengkap dengan kalkulator durasi dan trailer." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Satu Film Lagi (SFL) — Timeline Maraton Film & Serial" />
+  <meta name="twitter:description" content="Panduan interaktif timeline maraton film dan serial TV dengan urutan rilis, kronologis, durasi tonton, dan trailer resmi." />
 
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-franchise="middle-earth">
+  <!-- Dynamic Movie-Themed Animated Background -->
+  <canvas id="theme-bg"></canvas>
+
+  <!-- Emergency Error Overlay (Hidden unless runtime error occurs) -->
+  <div id="error-banner" class="hidden fixed inset-x-4 top-4 z-50 rounded-xl border border-rose-500/50 bg-slate-950/95 p-4 text-xs text-rose-200 font-mono-code shadow-2xl"></div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header id="top-header" class="sticky top-0 z-30 border-b border-white/10 bg-slate-950/70 backdrop-blur-md">
+      <div id="header-inner" class="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2"></div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="main-view" class="view-stage flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7"></main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-slate-950/60 backdrop-blur-md mt-10">
+      <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+        <div class="flex items-center gap-2">
+          <span class="font-cinzel text-xs font-bold tracking-wider text-slate-200">SATU FILM LAGI</span>
+          <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">SFL</span>
+        </div>
+        <p id="footer-desc" class="text-[11px] text-slate-400">
+          Panduan interaktif timeline maraton film & serial TV dengan urutan rilis, kronologis, durasi tonton, dan trailer resmi.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Trailer Modal -->
+  <div id="trailer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-slate-950/70">
+        <div class="min-w-0 pr-3">
+          <p class="font-mono-code text-[10px] uppercase tracking-widest text-slate-400" id="modal-label">OFFICIAL TRAILER</p>
+          <h3 class="text-sm sm:text-base font-bold text-white truncate" id="modal-title">Movie Title</h3>
+        </div>
+        <button id="close-modal-btn" type="button" class="shrink-0 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="relative w-full aspect-video bg-black">
+        <iframe id="trailer-iframe" class="w-full h-full" src="" title="Movie Trailer" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/70">
+        <p id="modal-synopsis" class="text-xs text-slate-300 leading-relaxed line-clamp-2"></p>
+        <a id="modal-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <span id="modal-yt-text">Buka di YouTube</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

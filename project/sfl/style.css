@@ -1,0 +1,565 @@
+:root {
+  --accent-primary: #d4af37;
+  --accent-secondary: #10b981;
+  --accent-glow: rgba(212, 175, 55, 0.28);
+  --accent-border: rgba(212, 175, 55, 0.42);
+  --accent-soft-bg: rgba(212, 175, 55, 0.14);
+}
+
+body[data-franchise="middle-earth"] {
+  --accent-primary: #d4af37;
+  --accent-secondary: #10b981;
+  --accent-glow: rgba(212, 175, 55, 0.30);
+  --accent-border: rgba(212, 175, 55, 0.45);
+  --accent-soft-bg: rgba(212, 175, 55, 0.15);
+}
+
+body[data-franchise="wizarding-world"] {
+  --accent-primary: #a855f7;
+  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(168, 85, 247, 0.30);
+  --accent-border: rgba(168, 85, 247, 0.45);
+  --accent-soft-bg: rgba(168, 85, 247, 0.15);
+}
+
+body[data-franchise="infinity-saga"] {
+  --accent-primary: #ef4444;
+  --accent-secondary: #f59e0b;
+  --accent-glow: rgba(239, 68, 68, 0.30);
+  --accent-border: rgba(239, 68, 68, 0.45);
+  --accent-soft-bg: rgba(239, 68, 68, 0.15);
+}
+
+body[data-franchise="multiverse-saga"] {
+  --accent-primary: #10b981;
+  --accent-secondary: #06b6d4;
+  --accent-glow: rgba(16, 185, 129, 0.30);
+  --accent-border: rgba(16, 185, 129, 0.45);
+  --accent-soft-bg: rgba(16, 185, 129, 0.15);
+}
+
+body[data-franchise="insidious"] {
+  --accent-primary: #f43f5e;
+  --accent-secondary: #a855f7;
+  --accent-glow: rgba(244, 63, 94, 0.30);
+  --accent-border: rgba(244, 63, 94, 0.45);
+  --accent-soft-bg: rgba(244, 63, 94, 0.15);
+}
+
+body[data-franchise="conjuring"] {
+  --accent-primary: #d97706;
+  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(217, 119, 6, 0.30);
+  --accent-border: rgba(217, 119, 6, 0.45);
+  --accent-soft-bg: rgba(217, 119, 6, 0.15);
+}
+
+body[data-franchise="saw"] {
+  --accent-primary: #dc2626;
+  --accent-secondary: #eab308;
+  --accent-glow: rgba(220, 38, 38, 0.32);
+  --accent-border: rgba(220, 38, 38, 0.48);
+  --accent-soft-bg: rgba(220, 38, 38, 0.16);
+}
+
+body[data-franchise="texas-chainsaw"] {
+  --accent-primary: #ea580c;
+  --accent-secondary: #a3e635;
+  --accent-glow: rgba(234, 88, 12, 0.30);
+  --accent-border: rgba(234, 88, 12, 0.45);
+  --accent-soft-bg: rgba(234, 88, 12, 0.15);
+}
+
+body[data-franchise="friday-13th"] {
+  --accent-primary: #22c55e;
+  --accent-secondary: #ef4444;
+  --accent-glow: rgba(34, 197, 94, 0.28);
+  --accent-border: rgba(34, 197, 94, 0.45);
+  --accent-soft-bg: rgba(34, 197, 94, 0.15);
+}
+
+body[data-franchise="chucky"] {
+  --accent-primary: #ef4444;
+  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(239, 68, 68, 0.32);
+  --accent-border: rgba(239, 68, 68, 0.48);
+  --accent-soft-bg: rgba(239, 68, 68, 0.16);
+}
+
+body[data-franchise="star-wars"] {
+  --accent-primary: #38bdf8;
+  --accent-secondary: #ef4444;
+  --accent-glow: rgba(56, 189, 248, 0.30);
+  --accent-border: rgba(56, 189, 248, 0.45);
+  --accent-soft-bg: rgba(56, 189, 248, 0.15);
+}
+
+body[data-franchise="alien-predator"] {
+  --accent-primary: #a3e635;
+  --accent-secondary: #10b981;
+  --accent-glow: rgba(163, 230, 53, 0.30);
+  --accent-border: rgba(163, 230, 53, 0.45);
+  --accent-soft-bg: rgba(163, 230, 53, 0.15);
+}
+
+body[data-franchise="transformers"] {
+  --accent-primary: #3b82f6;
+  --accent-secondary: #f97316;
+  --accent-glow: rgba(59, 130, 246, 0.30);
+  --accent-border: rgba(59, 130, 246, 0.45);
+  --accent-soft-bg: rgba(59, 130, 246, 0.15);
+}
+
+body[data-franchise="fast-furious"] {
+  --accent-primary: #f97316;
+  --accent-secondary: #94a3b8;
+  --accent-glow: rgba(249, 115, 22, 0.30);
+  --accent-border: rgba(249, 115, 22, 0.45);
+  --accent-soft-bg: rgba(249, 115, 22, 0.15);
+}
+
+body[data-franchise="mission-impossible"] {
+  --accent-primary: #ef4444;
+  --accent-secondary: #22d3ee;
+  --accent-glow: rgba(239, 68, 68, 0.30);
+  --accent-border: rgba(239, 68, 68, 0.45);
+  --accent-soft-bg: rgba(239, 68, 68, 0.15);
+}
+
+body[data-franchise="john-wick"] {
+  --accent-primary: #e879f9;
+  --accent-secondary: #fbbf24;
+  --accent-glow: rgba(232, 121, 249, 0.30);
+  --accent-border: rgba(232, 121, 249, 0.45);
+  --accent-soft-bg: rgba(232, 121, 249, 0.15);
+}
+
+body[data-franchise="elm-street"] {
+  --accent-primary: #dc2626;
+  --accent-secondary: #15803d;
+  --accent-glow: rgba(220, 38, 38, 0.30);
+  --accent-border: rgba(220, 38, 38, 0.45);
+  --accent-soft-bg: rgba(220, 38, 38, 0.15);
+}
+
+body[data-franchise="scream"] {
+  --accent-primary: #e2e8f0;
+  --accent-secondary: #ef4444;
+  --accent-glow: rgba(226, 232, 240, 0.25);
+  --accent-border: rgba(226, 232, 240, 0.40);
+  --accent-soft-bg: rgba(226, 232, 240, 0.12);
+}
+
+body[data-franchise="final-destination"] {
+  --accent-primary: #38bdf8;
+  --accent-secondary: #f43f5e;
+  --accent-glow: rgba(56, 189, 248, 0.30);
+  --accent-border: rgba(56, 189, 248, 0.45);
+  --accent-soft-bg: rgba(56, 189, 248, 0.15);
+}
+
+body[data-franchise="halloween"] {
+  --accent-primary: #f97316;
+  --accent-secondary: #3b82f6;
+  --accent-glow: rgba(249, 115, 22, 0.30);
+  --accent-border: rgba(249, 115, 22, 0.45);
+  --accent-soft-bg: rgba(249, 115, 22, 0.15);
+}
+
+body[data-franchise="monsterverse"] {
+  --accent-primary: #0ea5e9;
+  --accent-secondary: #ef4444;
+  --accent-glow: rgba(14, 165, 233, 0.30);
+  --accent-border: rgba(14, 165, 233, 0.45);
+  --accent-soft-bg: rgba(14, 165, 233, 0.15);
+}
+
+body[data-franchise="hunger-games"] {
+  --accent-primary: #f59e0b;
+  --accent-secondary: #ef4444;
+  --accent-glow: rgba(245, 158, 11, 0.30);
+  --accent-border: rgba(245, 158, 11, 0.45);
+  --accent-soft-bg: rgba(245, 158, 11, 0.15);
+}
+
+body[data-franchise="breaking-bad"] {
+  --accent-primary: #22c55e;
+  --accent-secondary: #eab308;
+  --accent-glow: rgba(34, 197, 94, 0.30);
+  --accent-border: rgba(34, 197, 94, 0.45);
+  --accent-soft-bg: rgba(34, 197, 94, 0.15);
+}
+
+body[data-franchise="godfather"] {
+  --accent-primary: #d4af37;
+  --accent-secondary: #dc2626;
+  --accent-glow: rgba(212, 175, 55, 0.30);
+  --accent-border: rgba(212, 175, 55, 0.45);
+  --accent-soft-bg: rgba(212, 175, 55, 0.15);
+}
+
+body[data-franchise="dune"] {
+  --accent-primary: #f97316;
+  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(249, 115, 22, 0.30);
+  --accent-border: rgba(249, 115, 22, 0.45);
+  --accent-soft-bg: rgba(249, 115, 22, 0.15);
+}
+
+body[data-franchise="matrix"] {
+  --accent-primary: #10b981;
+  --accent-secondary: #84cc16;
+  --accent-glow: rgba(16, 185, 129, 0.32);
+  --accent-border: rgba(16, 185, 129, 0.48);
+  --accent-soft-bg: rgba(16, 185, 129, 0.16);
+}
+
+body[data-franchise="planet-apes"] {
+  --accent-primary: #84cc16;
+  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(132, 204, 22, 0.30);
+  --accent-border: rgba(132, 204, 22, 0.45);
+  --accent-soft-bg: rgba(132, 204, 22, 0.15);
+}
+
+body[data-franchise="terminator"] {
+  --accent-primary: #ef4444;
+  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(239, 68, 68, 0.30);
+  --accent-border: rgba(239, 68, 68, 0.45);
+  --accent-soft-bg: rgba(239, 68, 68, 0.15);
+}
+
+body[data-franchise="dark-knight"] {
+  --accent-primary: #60a5fa;
+  --accent-secondary: #f59e0b;
+  --accent-glow: rgba(96, 165, 250, 0.30);
+  --accent-border: rgba(96, 165, 250, 0.45);
+  --accent-soft-bg: rgba(96, 165, 250, 0.15);
+}
+
+body[data-franchise="x-men"] {
+  --accent-primary: #eab308;
+  --accent-secondary: #3b82f6;
+  --accent-glow: rgba(234, 179, 8, 0.30);
+  --accent-border: rgba(234, 179, 8, 0.45);
+  --accent-soft-bg: rgba(234, 179, 8, 0.15);
+}
+
+body[data-franchise="spider-verse"] {
+  --accent-primary: #f43f5e;
+  --accent-secondary: #06b6d4;
+  --accent-glow: rgba(244, 63, 94, 0.30);
+  --accent-border: rgba(244, 63, 94, 0.45);
+  --accent-soft-bg: rgba(244, 63, 94, 0.15);
+}
+
+body[data-franchise="pirates-caribbean"] {
+  --accent-primary: #f59e0b;
+  --accent-secondary: #0ea5e9;
+  --accent-glow: rgba(245, 158, 11, 0.30);
+  --accent-border: rgba(245, 158, 11, 0.45);
+  --accent-soft-bg: rgba(245, 158, 11, 0.15);
+}
+
+body[data-franchise="jurassic-saga"] {
+  --accent-primary: #eab308;
+  --accent-secondary: #22c55e;
+  --accent-glow: rgba(234, 179, 8, 0.30);
+  --accent-border: rgba(234, 179, 8, 0.45);
+  --accent-soft-bg: rgba(234, 179, 8, 0.15);
+}
+
+body[data-franchise="indiana-jones"] {
+  --accent-primary: #d97706;
+  --accent-secondary: #a3e635;
+  --accent-glow: rgba(217, 119, 6, 0.30);
+  --accent-border: rgba(217, 119, 6, 0.45);
+  --accent-soft-bg: rgba(217, 119, 6, 0.15);
+}
+
+body[data-franchise="evil-dead"] {
+  --accent-primary: #dc2626;
+  --accent-secondary: #f97316;
+  --accent-glow: rgba(220, 38, 38, 0.32);
+  --accent-border: rgba(220, 38, 38, 0.48);
+  --accent-soft-bg: rgba(220, 38, 38, 0.16);
+}
+
+body[data-franchise="quiet-place"] {
+  --accent-primary: #38bdf8;
+  --accent-secondary: #f43f5e;
+  --accent-glow: rgba(56, 189, 248, 0.30);
+  --accent-border: rgba(56, 189, 248, 0.45);
+  --accent-soft-bg: rgba(56, 189, 248, 0.15);
+}
+
+body[data-franchise="toy-story"] {
+  --accent-primary: #38bdf8;
+  --accent-secondary: #facc15;
+  --accent-glow: rgba(56, 189, 248, 0.30);
+  --accent-border: rgba(56, 189, 248, 0.45);
+  --accent-soft-bg: rgba(56, 189, 248, 0.15);
+}
+
+body[data-franchise="kung-fu-panda"] {
+  --accent-primary: #f59e0b;
+  --accent-secondary: #10b981;
+  --accent-glow: rgba(245, 158, 11, 0.30);
+  --accent-border: rgba(245, 158, 11, 0.45);
+  --accent-soft-bg: rgba(245, 158, 11, 0.15);
+}
+
+body[data-franchise="httyd"] {
+  --accent-primary: #a855f7;
+  --accent-secondary: #10b981;
+  --accent-glow: rgba(168, 85, 247, 0.30);
+  --accent-border: rgba(168, 85, 247, 0.45);
+  --accent-soft-bg: rgba(168, 85, 247, 0.15);
+}
+
+body[data-franchise="demon-slayer"] {
+  --accent-primary: #10b981;
+  --accent-secondary: #ef4444;
+  --accent-glow: rgba(16, 185, 129, 0.30);
+  --accent-border: rgba(16, 185, 129, 0.45);
+  --accent-soft-bg: rgba(16, 185, 129, 0.15);
+}
+
+body[data-franchise="attack-on-titan"] {
+  --accent-primary: #ef4444;
+  --accent-secondary: #94a3b8;
+  --accent-glow: rgba(239, 68, 68, 0.30);
+  --accent-border: rgba(239, 68, 68, 0.45);
+  --accent-soft-bg: rgba(239, 68, 68, 0.15);
+}
+
+body[data-franchise="evangelion"] {
+  --accent-primary: #a855f7;
+  --accent-secondary: #84cc16;
+  --accent-glow: rgba(168, 85, 247, 0.32);
+  --accent-border: rgba(168, 85, 247, 0.48);
+  --accent-soft-bg: rgba(168, 85, 247, 0.16);
+}
+
+body[data-franchise="rurouni-kenshin"] {
+  --accent-primary: #f43f5e;
+  --accent-secondary: #cbd5e1;
+  --accent-glow: rgba(244, 63, 94, 0.30);
+  --accent-border: rgba(244, 63, 94, 0.45);
+  --accent-soft-bg: rgba(244, 63, 94, 0.15);
+}
+
+body[data-franchise="james-bond"] {
+  --accent-primary: #eab308;
+  --accent-secondary: #94a3b8;
+  --accent-glow: rgba(234, 179, 8, 0.30);
+  --accent-border: rgba(234, 179, 8, 0.45);
+  --accent-soft-bg: rgba(234, 179, 8, 0.15);
+}
+
+body[data-franchise="bourne"] {
+  --accent-primary: #38bdf8;
+  --accent-secondary: #94a3b8;
+  --accent-glow: rgba(56, 189, 248, 0.30);
+  --accent-border: rgba(56, 189, 248, 0.45);
+  --accent-soft-bg: rgba(56, 189, 248, 0.15);
+}
+
+body[data-franchise="knives-out"] {
+  --accent-primary: #f59e0b;
+  --accent-secondary: #e11d48;
+  --accent-glow: rgba(245, 158, 11, 0.30);
+  --accent-border: rgba(245, 158, 11, 0.45);
+  --accent-soft-bg: rgba(245, 158, 11, 0.15);
+}
+
+body[data-franchise="cloverfield"] {
+  --accent-primary: #4ade80;
+  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(74, 222, 128, 0.30);
+  --accent-border: rgba(74, 222, 128, 0.45);
+  --accent-soft-bg: rgba(74, 222, 128, 0.15);
+}
+
+body[data-franchise="back-to-future"] {
+  --accent-primary: #38bdf8;
+  --accent-secondary: #f97316;
+  --accent-glow: rgba(56, 189, 248, 0.32);
+  --accent-border: rgba(56, 189, 248, 0.48);
+  --accent-soft-bg: rgba(56, 189, 248, 0.16);
+}
+
+body[data-franchise="blade-runner"] {
+  --accent-primary: #22d3ee;
+  --accent-secondary: #f97316;
+  --accent-glow: rgba(34, 211, 238, 0.32);
+  --accent-border: rgba(34, 211, 238, 0.48);
+  --accent-soft-bg: rgba(34, 211, 238, 0.16);
+}
+
+body[data-franchise="men-in-black"] {
+  --accent-primary: #a3e635;
+  --accent-secondary: #e2e8f0;
+  --accent-glow: rgba(163, 230, 53, 0.30);
+  --accent-border: rgba(163, 230, 53, 0.45);
+  --accent-soft-bg: rgba(163, 230, 53, 0.15);
+}
+
+body[data-franchise="avatar"] {
+  --accent-primary: #06b6d4;
+  --accent-secondary: #3b82f6;
+  --accent-glow: rgba(6, 182, 212, 0.32);
+  --accent-border: rgba(6, 182, 212, 0.48);
+  --accent-soft-bg: rgba(6, 182, 212, 0.16);
+}
+
+body[data-franchise="dceu"] {
+  --accent-primary: #3b82f6;
+  --accent-secondary: #eab308;
+  --accent-glow: rgba(59, 130, 246, 0.30);
+  --accent-border: rgba(59, 130, 246, 0.45);
+  --accent-soft-bg: rgba(59, 130, 246, 0.15);
+}
+
+body[data-franchise="the-boys"] {
+  --accent-primary: #ef4444;
+  --accent-secondary: #3b82f6;
+  --accent-glow: rgba(239, 68, 68, 0.32);
+  --accent-border: rgba(239, 68, 68, 0.48);
+  --accent-soft-bg: rgba(239, 68, 68, 0.16);
+}
+
+body[data-franchise="kingsman"] {
+  --accent-primary: #d97706;
+  --accent-secondary: #facc15;
+  --accent-glow: rgba(217, 119, 6, 0.30);
+  --accent-border: rgba(217, 119, 6, 0.45);
+  --accent-soft-bg: rgba(217, 119, 6, 0.15);
+}
+
+body[data-franchise="narnia"] {
+  --accent-primary: #7dd3fc;
+  --accent-secondary: #fbbf24;
+  --accent-glow: rgba(125, 211, 252, 0.30);
+  --accent-border: rgba(125, 211, 252, 0.45);
+  --accent-soft-bg: rgba(125, 211, 252, 0.15);
+}
+
+body[data-franchise="maze-runner"] {
+  --accent-primary: #84cc16;
+  --accent-secondary: #f97316;
+  --accent-glow: rgba(132, 204, 22, 0.30);
+  --accent-border: rgba(132, 204, 22, 0.45);
+  --accent-soft-bg: rgba(132, 204, 22, 0.15);
+}
+
+body[data-franchise="despicable-me"] {
+  --accent-primary: #facc15;
+  --accent-secondary: #3b82f6;
+  --accent-glow: rgba(250, 204, 21, 0.30);
+  --accent-border: rgba(250, 204, 21, 0.45);
+  --accent-soft-bg: rgba(250, 204, 21, 0.15);
+}
+
+body[data-franchise="shrek"] {
+  --accent-primary: #84cc16;
+  --accent-secondary: #f59e0b;
+  --accent-glow: rgba(132, 204, 22, 0.30);
+  --accent-border: rgba(132, 204, 22, 0.45);
+  --accent-soft-bg: rgba(132, 204, 22, 0.15);
+}
+
+body[data-franchise="mad-max"] {
+  --accent-primary: #f97316;
+  --accent-secondary: #ef4444;
+  --accent-glow: rgba(249, 115, 22, 0.32);
+  --accent-border: rgba(249, 115, 22, 0.48);
+  --accent-soft-bg: rgba(249, 115, 22, 0.16);
+}
+
+html {
+  background-color: #06080d;
+  color: #f1f5f9;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: transparent;
+  min-height: 100vh;
+  overflow-x: hidden;
+  margin: 0;
+}
+
+.font-cinzel { font-family: "Cinzel", serif; }
+.font-mono-code { font-family: "JetBrains Mono", monospace; }
+
+#theme-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.glass-panel {
+  background: rgba(11, 15, 25, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.glass-card {
+  background: rgba(13, 18, 30, 0.54);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--accent-border);
+  box-shadow: 0 12px 34px -10px var(--accent-glow);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.view-stage {
+  will-change: transform, opacity;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-stage.leaving {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.99);
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.stagger-card {
+  animation: cardRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.accent-pill {
+  background: var(--accent-soft-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-primary);
+}
+
+.accent-btn {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #06080d;
+  font-weight: 700;
+}
