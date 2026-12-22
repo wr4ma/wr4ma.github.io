@@ -1,1 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModeMager ID // Auth Control Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="ascii-bg"></canvas>
 
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <h1>MODEMAGER-ID // AUTH CONTROL</h1>
+          <p class="sub">Role: Lord | User | Trial &amp; Hardware Binding Console</p>
+        </div>
+      </div>
+      <div id="session-actions" class="hidden">
+        <button id="btn-refresh" class="btn btn-ghost">↻ SYNC</button>
+        <button id="btn-logout" class="btn btn-danger">LOGOUT</button>
+      </div>
+    </header>
+
+    <!-- LOGIN GATE -->
+    <section id="login-view" class="card login-card">
+      <div class="card-header">
+        <span class="tag">[ ROOT ACCESS REQUIRED ]</span>
+        <h2>Autentikasi Control Panel</h2>
+      </div>
+      <form id="login-form" class="form-grid">
+        <div class="field">
+          <label for="admin-key">ADMIN SECRET KEY</label>
+          <input type="password" id="admin-key" placeholder="Masukkan Admin Key" required autofocus />
+        </div>
+        <button type="submit" class="btn btn-primary full">CONNECT TO DATABASE</button>
+        <p id="login-error" class="error-text hidden"></p>
+      </form>
+    </section>
+
+    <!-- MAIN DASHBOARD -->
+    <main id="dashboard-view" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">TOTAL AKUN</span>
+          <strong id="stat-total" class="stat-val">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">LORD &amp; USER</span>
+          <strong id="stat-member" class="stat-val accent">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">AKUN TRIAL</span>
+          <strong id="stat-trial" class="stat-val cyan">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">BOUND DEVICE</span>
+          <strong id="stat-bound" class="stat-val">0</strong>
+        </div>
+      </div>
+
+      <!-- TAMBAH AKUN BARU -->
+      <section class="card">
+        <div class="card-header">
+          <span class="tag">[ + NEW ACCOUNT / TRIAL ]</span>
+          <h2>Tambah User atau Kode Trial</h2>
+        </div>
+        <form id="add-form" class="add-grid">
+          <div class="field">
+            <label for="new-role">ROLE</label>
+            <select id="new-role">
+              <option value="User">User (Tanpa Mode Debug)</option>
+              <option value="Lord">Lord (Semua Fitur + Debug)</option>
+              <option value="Trial">Trial (Login hanya Password)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="new-user">USER</label>
+            <input type="text" id="new-user" placeholder="Username driver" required />
+          </div>
+          <div class="field">
+            <label for="new-pass" id="pass-label">PASSWORD</label>
+            <input type="text" id="new-pass" placeholder="Kosongkan = Auto Generate" />
+          </div>
+          <div class="field">
+            <label for="new-days">DURASI HARI (AKTIF SAAT LOGIN PERTAMA)</label>
+            <input type="number" id="new-days" min="1" placeholder="Contoh: 30 (Kosong = Lifetime)" />
+          </div>
+          <div class="field align-end">
+            <button type="submit" class="btn btn-primary full">+ BUAT AKUN</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TABEL USER -->
+      <section class="card">
+        <div class="card-header row-between">
+          <div>
+            <span class="tag">[ DATABASE SHEET: USERS ]</span>
+            <h2>Daftar User &amp; Aktivitas Perangkat</h2>
+          </div>
+          <input type="search" id="search-input" class="search-box" placeholder="Cari user / password / role / device ID..." />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>USER</th>
+                <th>PASSWORD</th>
+                <th>ROLE</th>
+                <th>DEVICE ID</th>
+                <th>EXPIRE DATE</th>
+                <th>TERAKHIR AKTIF</th>
+                <th>AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="7" class="empty">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LOG AKTIVITAS -->
+      <section class="card">
+        <div class="card-header row-between">
+          <div>
+            <span class="tag">[ TELEMETRY LOGS ]</span>
+            <h2>50 Riwayat Login Terakhir</h2>
+          </div>
+          <button id="btn-load-logs" class="btn btn-ghost">MUAT LOG</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>WAKTU (WIB)</th>
+                <th>USER</th>
+                <th>ROLE</th>
+                <th>DEVICE ID</th>
+                <th>HASIL</th>
+                <th>VER</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody">
+              <tr><td colspan="6" class="empty">Klik "MUAT LOG" untuk melihat riwayat akses.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL EDIT USER -->
+    <div id="edit-modal" class="modal hidden">
+      <div class="modal-box">
+        <div class="card-header row-between">
+          <h3>Edit Akun: <span id="edit-user-label" class="cyan"></span></h3>
+          <button id="btn-close-modal" class="btn btn-ghost">✕</button>
+        </div>
+        <form id="edit-form" class="form-grid">
+          <input type="hidden" id="edit-target-user" />
+          <div class="field">
+            <label for="edit-user">USER</label>
+            <input type="text" id="edit-user" required />
+          </div>
+          <div class="field">
+            <label for="edit-pass">PASSWORD</label>
+            <input type="text" id="edit-pass" required />
+          </div>
+          <div class="field">
+            <label for="edit-role">ROLE</label>
+            <select id="edit-role">
+              <option value="User">User (Tanpa Mode Debug)</option>
+              <option value="Lord">Lord (Semua Fitur + Debug)</option>
+              <option value="Trial">Trial</option>
+              <option value="BANNED">BANNED</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-expire">EXPIRE DATE (ANGKA HARI / YYYY-MM-DD HH:MM:SS / KOSONG = LIFETIME)</label>
+            <input type="text" id="edit-expire" placeholder="Contoh: 30 atau 2026-12-31 23:59:59" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-cancel-modal" class="btn btn-ghost">BATAL</button>
+            <button type="submit" class="btn btn-primary">SIMPAN PERUBAHAN</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <footer class="footer">
+      Made with ❤️ by <a href="https://instagram.com/wr4ma" target="_blank" rel="noopener">wr4ma</a>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
