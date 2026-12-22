@@ -1,1 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b12">
+<title>GTA VI — Vice City Launcher</title>
+<style>
+:root{--lime:#caff35;--pink:#ff6b9c;--cyan:#66e5ff;--bg:#080b12}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0}
+#launcher{height:100dvh;min-height:520px;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#46223e 0,transparent 46%),linear-gradient(145deg,#080b12,#111b28);overflow:auto}
+.hero{flex:1;min-height:240px;display:flex;align-items:end;padding:clamp(22px,5vw,56px);position:relative;background:linear-gradient(0deg,#080b12 0%,#080b1277 50%,#080b1222),url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1800&q=85') center/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#ff4f8b22,#ffd34b11,#4bdbff22);pointer-events:none}
+.brand{position:relative;z-index:1}.eyebrow{font-size:10px;letter-spacing:4px;color:var(--lime);font-weight:bold}
+h1{font-size:clamp(48px,10vw,100px);line-height:.8;letter-spacing:-5px;margin:16px 0;text-shadow:4px 5px #000}
+h1 span{display:block;color:#ff8cac}.tag{font-size:11px;letter-spacing:3px}
+.panel{padding:20px clamp(18px,5vw,56px) 26px;background:#0b111a;border-top:1px solid #34404c}
+.status{display:flex;justify-content:space-between;gap:12px;color:#9aa8b7;font-size:11px;letter-spacing:1px}
+.actions{display:flex;gap:10px;margin-top:14px}.primary,.secondary{padding:15px 20px;border-radius:7px;font-weight:900;letter-spacing:1px}
+.primary{background:var(--lime);color:#10150a;flex:1}.secondary{background:#1b2633;color:#fff;border:1px solid #394654}
+.progress-wrap{height:10px;background:#26313d;border-radius:20px;overflow:hidden;margin-top:12px}.progress{height:100%;width:0;background:linear-gradient(90deg,var(--pink),#ffb15b,var(--lime));transition:width .18s}
+#percent{font-size:23px;color:var(--lime);font-weight:bold}.sub{font-size:11px;color:#8794a3;line-height:1.55;margin:10px 0 0}
+#settings{display:none;padding:12px;margin-top:12px;background:#151f2b;border-radius:8px;font-size:13px}
+#settings label{display:flex;justify-content:space-between;padding:5px}
+#player{display:none;position:fixed;inset:0;z-index:10;background:#000;overflow:hidden}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#hud{position:absolute;inset:0;pointer-events:none}
+.hudtop{position:absolute;top:env(safe-area-inset-top,12px);left:0;right:0;padding:18px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 6px #000}
+.game-logo{font-weight:1000;font-size:clamp(17px,3vw,26px);letter-spacing:-1px}.game-logo span{color:var(--pink)}
+.hint{font-size:10px;letter-spacing:2px;color:#d9e3ec;text-align:right}
+.controls{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0);height:38%;min-height:190px;display:flex;justify-content:space-between;align-items:end;padding:16px clamp(14px,4vw,42px) 22px;pointer-events:none}
+.pad{width:clamp(138px,24vw,210px);height:clamp(138px,24vw,210px);position:relative;pointer-events:auto;opacity:.82}
+.stick-base{position:absolute;inset:9%;border-radius:50%;background:#17212dbb;border:2px solid #ffffff66;box-shadow:0 4px 18px #0008}
+.stick{position:absolute;width:42%;height:42%;left:29%;top:29%;border-radius:50%;background:linear-gradient(145deg,#d9e2e8,#667887);border:2px solid #fff;box-shadow:0 3px 12px #0009;touch-action:none}
+.dpad{position:absolute;inset:0;display:grid;grid-template:1fr 1fr 1fr/1fr 1fr 1fr;gap:2px;padding:8%}
+.dpad span{display:grid;place-items:center;color:#fff;font-size:20px;text-shadow:0 2px 5px #000}
+.dpad span:nth-child(2),.dpad span:nth-child(4),.dpad span:nth-child(6),.dpad span:nth-child(8){background:#192633aa;border:1px solid #ffffff55;border-radius:8px}
+.right-controls{display:grid;grid-template-columns:repeat(2,clamp(58px,10vw,82px));grid-template-rows:repeat(2,clamp(58px,10vw,82px));gap:9px;pointer-events:auto;align-items:center}
+.game-btn{border-radius:50%;border:2px solid #ffffff99;background:#172432c9;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 14px #0008;touch-action:manipulation}
+.game-btn:active,.game-btn.active{background:#caff35;color:#111;transform:scale(.95)}
+.game-btn svg{width:clamp(22px,4vw,32px);height:clamp(22px,4vw,32px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.game-btn small{font-size:8px;font-weight:900;letter-spacing:.5px}
+#weapon{position:absolute;right:18px;top:78px;pointer-events:auto;border:1px solid #ffffff88;border-radius:20px;background:#101a25bb;color:#fff;padding:8px 12px;font-size:10px;letter-spacing:1px}
+#exit{position:absolute;top:18px;right:18px;pointer-events:auto;background:#111a;color:#fff;border:1px solid #ffffff66;border-radius:20px;padding:8px 12px;font-size:10px}
+#toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#111d;color:var(--lime);padding:10px 16px;border:1px solid #ffffff55;border-radius:6px;font-size:11px;letter-spacing:1px;opacity:0;transition:opacity .2s}
+#fallback{display:none;position:absolute;inset:0;z-index:20;background:#090d14;color:#fff;padding:28px;place-items:center;text-align:center}
+#fallback a{color:var(--lime)}
+@media(max-width:600px){.hero{min-height:250px}.panel{padding:18px}.actions{flex-direction:column}.controls{height:34%;padding:10px 12px 18px}.pad{width:138px;height:138px}.right-controls{grid-template-columns:repeat(2,60px);grid-template-rows:repeat(2,60px);gap:7px}.game-btn{width:60px;height:60px}}
+</style>
+</head>
+<body>
+<main id="launcher">
+ <section class="hero"><div class="brand">
+  <div class="eyebrow">VICE CITY // FAN-MADE EXPERIENCE</div>
+  <h1>GRAND THEFT <span>AUTO VI</span></h1>
+  <div class="tag">WELCOME TO VICE CITY</div>
+ </div></section>
+ <section class="panel">
+  <div class="status"><span>LAUNCHER STATUS</span><span id="state">STANDBY</span></div>
+  <div class="actions">
+   <button class="primary" id="start">▶ &nbsp; START DOWNLOAD</button>
+   <button class="secondary" id="settingsBtn">⚙ SETTINGS</button>
+  </div>
+  <div id="settings">
+   <label>Download mode <b>Video cache</b></label>
+   <label>Sound effects <input type="checkbox" checked></label>
+   <p class="sub">Video akan disimpan di penyimpanan lokal browser (IndexedDB) setelah berhasil diunduh.</p>
+  </div>
+  <div class="status" style="margin-top:18px"><span id="statusText">READY TO INITIALIZE</span><span id="percent">0%</span></div>
+  <div class="progress-wrap"><div class="progress" id="bar"></div></div>
+  <p class="sub" id="message">Tekan Start Download untuk mengunduh video. Setelah selesai, video akan dibuka fullscreen dengan overlay kontrol game.</p>
+ </section>
+</main>
 
+<section id="player">
+ <video id="video" playsinline controls></video>
+ <div id="hud">
+  <div class="hudtop"><div class="game-logo">GRAND THEFT <span>AUTO VI</span></div><div class="hint">VICE CITY<br>PRANK MODE</div></div>
+  <button id="weapon">▣ &nbsp; WEAPON: 1</button>
+  <div class="controls">
+   <div class="pad" id="pad">
+    <div class="stick-base"></div><div class="stick" id="stick"></div>
+   </div>
+   <div class="right-controls">
+    <button class="game-btn" data-action="punch" aria-label="Punch">
+     <svg viewBox="0 0 32 32"><path d="M5 17l5-7 4 2 3-4 4 2 3 4 4 2-2 8H11z"/><path d="M14 12l-1 5m5-7l-1 6"/></svg><small>PUNCH</small>
+    </button>
+    <button class="game-btn" data-action="sprint" aria-label="Sprint">
+     <svg viewBox="0 0 32 32"><circle cx="21" cy="5" r="3"/><path d="M15 12l5-3 5 4-4 4-2 8m-4-13l-5 7-6 2m12 0l6 7m-9-7l-4 7"/></svg><small>SPRINT</small>
+    </button>
+    <button class="game-btn" data-action="jump" aria-label="Jump">
+     <svg viewBox="0 0 32 32"><path d="M16 4v14m-6-8l6-6 6 6M6 24h20M10 20l-4 4 4 4m12-8l4 4-4 4"/></svg><small>JUMP</small>
+    </button>
+    <button class="game-btn" data-action="switch" aria-label="Switch weapon">
+     <svg viewBox="0 0 32 32"><path d="M4 12h17l4 4-4 4H4zM21 12V8h5v4m-5 8v4h5v-4M8 12V8m4 4V8"/></svg><small>SWITCH</small>
+    </button>
+   </div>
+  </div>
+  <div id="toast"></div>
+  <button id="exit">EXIT PLAYER ✕</button>
+ </div>
+ <div id="fallback"><div><h2>Video belum bisa diputar otomatis</h2><p>Browser atau Google Drive membatasi akses download langsung. Buka file melalui Google Drive, lalu kembali ke launcher.</p><p><a id="driveLink" target="_blank" rel="noopener">Buka video di Google Drive ↗</a></p><button class="secondary" id="closeFallback">Kembali</button></div></div>
+</section>
+
+<script>
+const FILE_ID="1hKDHiLy44a7H-wocPBnsSwoo5Q9EXkYi";
+const DRIVE_DOWNLOAD=`https://drive.google.com/uc?export=download&id=${FILE_ID}`;
+const DRIVE_PREVIEW=`https://drive.google.com/file/d/${FILE_ID}/preview`;
+const $=id=>document.getElementById(id);
+let objectUrl=null, progressTimer=null, toastTimer=null, weapon=1;
+
+$("settingsBtn").onclick=()=>{$("settings").style.display=$("settings").style.display==="block"?"none":"block"};
+
+function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open("ViceCityVideoCache",1);r.onupgradeneeded=()=>r.result.createObjectStore("videos");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function saveVideo(blob){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction("videos","readwrite");tx.objectStore("videos").put(blob,"gta6-video");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
+async function readVideo(){const db=await dbOpen();return new Promise((resolve,reject)=>{const r=db.transaction("videos").objectStore("videos").get("gta6-video");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+
+function setProgress(p,label){$("bar").style.width=p+"%";$("percent").textContent=p+"%";$("statusText").textContent=label}
+function fakeProgress(){let p=0;return new Promise(resolve=>{progressTimer=setInterval(()=>{p=Math.min(92,p+Math.max(1,Math.round((92-p)*.055)));setProgress(p,"DOWNLOADING VIDEO...");if(p>=92){clearInterval(progressTimer);resolve()}},180)})}
+async function startDownload(){
+ $("start").disabled=true;$("state").textContent="DOWNLOADING";$("message").textContent="Mengunduh video dan menyimpan salinan lokal...";
+ // Ask for fullscreen directly inside the click gesture; browsers may still reject it.
+ const fsTarget=document.documentElement;
+ if(fsTarget.requestFullscreen){fsTarget.requestFullscreen().catch(()=>{});}
+ try{
+   const cached=await readVideo().catch(()=>null);
+   if(cached){setProgress(100,"VIDEO LOADED FROM CACHE");await showVideo(cached);return}
+   const progressPromise=fakeProgress();
+   const response=await fetch(DRIVE_DOWNLOAD,{redirect:"follow"});
+   if(!response.ok) throw new Error("Download tidak berhasil ("+response.status+")");
+   const blob=await response.blob();
+   if(!blob.size || (blob.type && !blob.type.startsWith("video/") && blob.type!=="application/octet-stream")) throw new Error("File yang diterima bukan video. Periksa izin Google Drive.");
+   await progressPromise;
+   await saveVideo(blob);
+   setProgress(100,"DOWNLOAD COMPLETE — CACHED");
+   $("state").textContent="READY";
+   await showVideo(blob);
+ }catch(err){
+   if(progressTimer)clearInterval(progressTimer);
+   $("state").textContent="DOWNLOAD BLOCKED";
+   $("statusText").textContent="DIRECT DOWNLOAD NOT AVAILABLE";
+   $("message").textContent="Google Drive mungkin membatasi CORS atau meminta konfirmasi. Membuka opsi video eksternal.";
+   $("player").style.display="block";$("fallback").style.display="grid";$("driveLink").href=DRIVE_PREVIEW;
+   $("start").disabled=false;
+   console.warn(err);
+ }
+}
+async function showVideo(blob){
+ if(objectUrl)URL.revokeObjectURL(objectUrl);
+ objectUrl=URL.createObjectURL(blob);
+ $("launcher").style.display="none";$("player").style.display="block";
+ $("fallback").style.display="none";
+ $("video").src=objectUrl;
+ $("video").muted=true;
+ try{await $("video").play()}catch(e){showToast("TAP VIDEO TO PLAY")}
+ // Attempt fullscreen again after transition; user may need to tap fullscreen on some browsers.
+ if(!document.fullscreenElement && document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+}
+$("start").onclick=startDownload;
+$("closeFallback").onclick=()=>{$("fallback").style.display="none";$("player").style.display="none";$("launcher").style.display="flex";};
+$("exit").onclick=()=>{ $("video").pause(); $("player").style.display="none";$("launcher").style.display="flex"; if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}); };
+
+function showToast(message){const t=$("toast");t.textContent=message;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,900)}
+document.querySelectorAll(".game-btn").forEach(btn=>btn.addEventListener("click",()=>{
+ const action=btn.dataset.action;
+ if(action==="switch"){weapon=weapon%5+1;$("weapon").textContent="▣  WEAPON: "+weapon;showToast("WEAPON "+weapon);return}
+ showToast(({punch:"PUNCH!",sprint:"SPRINT!",jump:"JUMP!"})[action]);
+ btn.classList.add("active");setTimeout(()=>btn.classList.remove("active"),180);
+}));
+$("weapon").onclick=()=>{weapon=weapon%5+1;$("weapon").textContent="▣  WEAPON: "+weapon;showToast("WEAPON "+weapon)};
+
+// Touch joystick visual simulation (does not control the video/game).
+const pad=$("pad"),stick=$("stick");
+let dragging=false;
+function moveStick(e){if(!dragging)return;const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.27,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform=`translate(${dx}px,${dy}px)`;}
+stick.addEventListener("pointerdown",e=>{dragging=true;stick.setPointerCapture(e.pointerId);moveStick(e)});
+stick.addEventListener("pointermove",moveStick);
+function releaseStick(){dragging=false;stick.style.transform="translate(0,0)"}
+stick.addEventListener("pointerup",releaseStick);stick.addEventListener("pointercancel",releaseStick);
+</script>
+</body>
+</html>
