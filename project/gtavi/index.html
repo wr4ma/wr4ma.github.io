@@ -74,7 +74,7 @@ h1 span{display:block;color:#ff8cac}.tag{font-size:11px;letter-spacing:3px}
 </main>
 
 <section id="player">
- <video id="video" playsinline controls></video>
+ <video id="video" playsinline autoplay muted loop preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video>
  <div id="hud">
   <div class="hudtop"><div class="game-logo">GRAND THEFT <span>AUTO VI</span></div><div class="hint">VICE CITY<br>PRANK MODE</div></div>
   <button id="weapon">▣ &nbsp; WEAPON: 1</button>
@@ -153,7 +153,10 @@ async function showVideo(blob){
  $("fallback").style.display="none";
  $("video").src=objectUrl;
  $("video").muted=true;
- try{await $("video").play()}catch(e){showToast("TAP VIDEO TO PLAY")}
+ $("video").autoplay=true;
+ $("video").loop=true;
+ $("video").playsInline=true;
+ try{await $("video").play()}catch(e){showToast("TAP LAYAR UNTUK MULAI VIDEO")}
  // Attempt fullscreen again after transition; user may need to tap fullscreen on some browsers.
  if(!document.fullscreenElement && document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
 }
@@ -169,6 +172,16 @@ document.querySelectorAll(".game-btn").forEach(btn=>btn.addEventListener("click"
  btn.classList.add("active");setTimeout(()=>btn.classList.remove("active"),180);
 }));
 $("weapon").onclick=()=>{weapon=weapon%5+1;$("weapon").textContent="▣  WEAPON: "+weapon;showToast("WEAPON "+weapon)};
+
+// Hide/disable native playback affordances: only the custom HUD remains visible.
+$("video").removeAttribute("controls");
+$("video").addEventListener("contextmenu", e => e.preventDefault());
+$("player").addEventListener("keydown", e => {
+  if ([" ", "k", "K", "j", "J", "l", "L", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+    e.preventDefault();
+  }
+});
+$("player").setAttribute("tabindex", "-1");
 
 // Touch joystick visual simulation (does not control the video/game).
 const pad=$("pad"),stick=$("stick");
