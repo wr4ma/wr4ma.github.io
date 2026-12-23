@@ -1,1 +1,39 @@
-working
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arsip Project</title>
+<meta name="claude:search" content="A cyberpunk terminal portfolio with a boot sequence. Visitors can search, filter and open a detail card for each project.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="boot">
+  <div class="inti"><i></i><i></i><i></i><p id="persen">0%</p></div>
+  <div class="judul-boot" data-t="WIL’S PROJECT">WIL’S PROJECT</div>
+  <div class="bar"><div id="isi-bar"></div></div>
+  <div id="log" aria-live="polite"></div>
+  <button id="lewati">Skip</button>
+</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<dialog id="modal" aria-labelledby="m-judul">
+  <div class="bar-atas">wil’s_project.exe</div>
+  <div id="foto"></div>
+  <div class="isi">
+    <h2 id="m-judul"></h2>
+    <p id="m-info"></p>
+    <p id="m-tech"></p>
+    <a id="m-link" target="_blank" rel="noopener">Open project</a>
+    <div id="muat" hidden><p id="muat-teks" aria-live="polite"></p><div class="bar"><div></div></div></div>
+    <button id="tutup">Close</button>
+  </div>
+</dialog>
+<main>
+  <h1>Wil’s Project</h1>
+  <p style="margin:14px 0 26px">Hey there! Here’s some stuff I’ve built that you can use too. Pick whatever looks fun and give it a spin. It’s all free!</p>
+  <div id="daftar"></div>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
