@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 | Wil’s Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#2a1760,#0d0821 65%);color:#d9e4ff;font:16px/1.6 "Share Tech Mono",monospace;color-scheme:dark}
+canvas{position:fixed;inset:0;z-index:-1;opacity:.25}
+h1{position:relative;font:700 clamp(6rem,34vw,12rem)/1 "Chakra Petch",sans-serif}
+h1::before,h1::after{content:"404";position:absolute;inset:0;color:#ff3d9a;animation:iris 1.4s steps(2) infinite}
+h1::after{color:#2ff3e0;animation:iris 1.1s steps(2) infinite reverse}
+@keyframes iris{0%,100%{clip-path:inset(0 0 100% 0)}25%{clip-path:inset(15% 0 60% 0);transform:translateX(-9px)}55%{clip-path:inset(55% 0 20% 0);transform:translateX(9px)}80%{clip-path:inset(80% 0 0 0);transform:translateX(-5px)}}
+.log{color:#2ff3e0}
+.bar{width:min(320px,100%);height:14px;border:1px solid #2ff3e0;padding:2px}
+#isi{height:100%;background:repeating-linear-gradient(90deg,#ff3d9a 0 10px,transparent 10px 13px);animation:isi 5s linear both}
+@keyframes isi{from{width:0}to{width:100%}}
+a{color:#0d0821;background:#2ff3e0;padding:10px 22px;text-decoration:none}
+a:hover,a:focus-visible{background:#ffc857}
+@media(prefers-reduced-motion:reduce){h1::before,h1::after{display:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<h1>404</h1>
+<p class="log">&gt; ERROR: node not found. The page you’re looking for doesn’t exist.</p>
+<div class="bar"><div id="isi"></div></div>
+<p>Rerouting you home in <b id="detik">5</b> s...</p>
+<a href="https://wr4ma.my.id">Go home now</a>
+<script>
+let s=5;
+const t=setInterval(()=>{
+  document.getElementById("detik").textContent=--s;
+  if(s<=0){clearInterval(t);location.replace("https://wr4ma.my.id")}
+},1000);
+const c=document.getElementById("bg"),x=c.getContext("2d"),h="01<>[]{}/#$%&*";
+let d=[];
+function ukur(){c.width=innerWidth;c.height=innerHeight;d=Array.from({length:Math.ceil(c.width/16)},()=>Math.random()*c.height/16)}
+addEventListener("resize",ukur);ukur();
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{
+  x.fillStyle="rgba(13,8,33,.15)";x.fillRect(0,0,c.width,c.height);x.font="15px monospace";
+  d.forEach((y,i)=>{x.fillStyle=i%7?"#2ff3e0":"#ff3d9a";x.fillText(h[Math.random()*h.length|0],i*16,y*16);d[i]=y*16>c.height&&Math.random()>.97?0:y+1});
+},70);
+</script>
+</body>
+</html>
